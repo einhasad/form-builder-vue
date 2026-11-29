@@ -544,6 +544,13 @@ describe('BuilderEditPanel', () => {
     expect(names.size).toBe(2)
   })
 
+  it('gives the label and value inputs of every option an accessible name', () => {
+    const wrapper = createWrapper({ type: FieldType.Select, label: 'L', name: 'n', access: false, values: threeOptions() })
+
+    expect(wrapper.findAll('[data-qa="option-label"]').map((input) => input.attributes('aria-label'))).toEqual(['label', 'label', 'label'])
+    expect(wrapper.findAll('[data-qa="option-value"]').map((input) => input.attributes('aria-label'))).toEqual(['value', 'value', 'value'])
+  })
+
   it('labels the options editor and the style buttons as groups named by their attribute label', () => {
     const options = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: threeOptions() })
     const editor = options.find('[data-qa="options-editor"]')

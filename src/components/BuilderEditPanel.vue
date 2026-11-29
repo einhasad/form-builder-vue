@@ -263,6 +263,7 @@ function getOptions(): FormValueOption[] {
               <input
                 type="text"
                 :value="option.label"
+                :aria-label="getLabel('label')"
                 class="option-label-input"
                 data-qa="option-label"
                 @input="updateOptionLabel(idx, ($event.target as HTMLInputElement).value)"
@@ -271,6 +272,7 @@ function getOptions(): FormValueOption[] {
                 v-if="optionValues === 'edit'"
                 type="text"
                 :value="option.value"
+                :aria-label="getLabel('value')"
                 class="option-value-input"
                 data-qa="option-value"
                 @input="updateOptionValue(idx, ($event.target as HTMLInputElement).value)"
