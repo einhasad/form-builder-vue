@@ -184,12 +184,11 @@ const userData = ref<UserDataMap>({})
 | `editOnAdd` | `boolean` | `false` | Open edit panel on field add |
 | `fieldRemoveWarn` | `boolean` | `false` | Ask for confirmation (`window.confirm`) before removing a field. Not used when `confirm` is set |
 | `confirm` | `(request: ConfirmRequest) => boolean \| Promise<boolean>` | `undefined` | Your own confirmation for removing a field (`{ action: 'remove', field }`) and for Clear (`{ action: 'clear' }`, asked only when the stage has fields). The builder waits for the answer; a repeated request asks again and only the latest answer counts. `removeField()` and `clearFields()` never ask |
+| `notify` | `{ error?, success?, warning? }` — each `(message: string) => void` | `undefined` (silent) | Receives the builder's own messages: `warning` when Clear is used on an empty stage (`noFieldsToClear`), `success` after Clear removed the fields (`allFieldsRemoved`). `error` is accepted but the builder has no error messages yet. `clearFields()` stays silent |
 | `optionValues` | `'edit' \| 'hidden' \| 'fromLabel'` | `'edit'` | Value input of each option in the edit panel: `'edit'` shows it; `'hidden'` removes it and leaves stored values alone (new options get `option-<n>`); `'fromLabel'` removes it and rewrites the value of an option whenever its label is edited |
 | `persistAttrs` | `string[]` | `undefined` (all attributes) | Attributes kept in the data of the `save` event and the `save()` result, for backends that accept a fixed set. `v-model` and `getData()` still carry every attribute |
 | `fields` | `CustomFieldPreset[]` | `[]` | Extra pre-configured controls in the panel |
 | `buttonStyles` | `string[]` | `['default', 'danger', 'info', 'primary', 'success', 'warning']` | Style choices for Button fields |
-
-| `notify` | `{ error?, success?, warning? }` — each `(message: string) => void` | `undefined` (silent) | Receives the builder's own messages: `warning` when Clear is used on an empty stage (`noFieldsToClear`), `success` after Clear removed the fields (`allFieldsRemoved`). `error` is accepted but the builder has no error messages yet. `clearFields()` stays silent |
 
 `confirm` replaces `window.confirm` with the host's own dialog:
 
