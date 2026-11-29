@@ -4,7 +4,7 @@ import type { FieldType } from './field-types'
 export interface FormValueOption {
   label: string
   value: string
-  selected: boolean
+  selected?: boolean
 }
 
 /**

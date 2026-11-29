@@ -1622,7 +1622,8 @@ onUnmounted(() => {
                 <code>type</code> is a <code>FieldType</code> or the string of a custom type registered with
                 <code>useFieldRegistry().register()</code>. <code>min</code>, <code>max</code>, <code>step</code>,
                 <code>maxlength</code> and <code>rows</code> are <code>string | number</code>: the edit panel writes
-                strings, and numbers in saved JSON are kept as numbers.
+                strings, and numbers in saved JSON are kept as numbers. <code>selected</code> of an option is optional;
+                a missing key means &ldquo;not selected&rdquo;.
               </p>
               <div class="codeblock">
                 <div class="codeblock-body">

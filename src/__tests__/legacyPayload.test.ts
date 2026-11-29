@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import FormBuilder from '../components/FormBuilder.vue'
 import FormRenderer from '../components/FormRenderer.vue'
 import BuilderStage from '../components/BuilderStage.vue'
+import BuilderControlPanel from '../components/BuilderControlPanel.vue'
 import { useFormRenderer } from '../composables/useFormRenderer'
 import { defaultAnswer } from '../utils/defaultAnswer'
 import type { FormDataField } from '../types/form-data'
@@ -103,5 +104,69 @@ describe('schema types accept custom type strings and numeric attributes', () =>
     renderer.setAnswers({ 'range-1': ['25'] })
     renderer.validate([{ ...range, subtype: 'number' }])
     expect(renderer.errors.value['range-1']).toEqual(['Range must be at most 20'])
+  })
+})
+
+describe('options without a selected key', () => {
+  const question: FormDataField = {
+    type: 'radio-group',
+    label: 'Works?',
+    name: 'works',
+    values: [{ label: 'Yes', value: 'yes', selected: true }, { label: 'No', value: 'no' }],
+  }
+
+  async function openQuestion(): Promise<ReturnType<typeof mount>> {
+    const wrapper = mount(FormBuilder, { props: { modelValue: [question] }, attachTo: document.body })
+    builderApi(wrapper).toggleFieldEdit(builderApi(wrapper).getFieldIds()[0] ?? null)
+    await flushPromises()
+    return wrapper
+  }
+
+  it('answers with the selected option in the renderer', () => {
+    expect(defaultAnswer(question)).toEqual(['yes'])
+  })
+
+  it('does not add a selected key when the label of such an option is edited', async () => {
+    const wrapper = await openQuestion()
+
+    await wrapper.findAll('[data-qa="option-label"]')[1]?.setValue('Nope')
+
+    expect(JSON.stringify(builderApi(wrapper).getData()[0]?.values)).toBe('[{"label":"Yes","value":"yes","selected":true},{"label":"Nope","value":"no"}]')
+    expect(Object.keys(builderApi(wrapper).getData()[0]?.values?.[1] ?? {})).toEqual(['label', 'value'])
+    wrapper.unmount()
+  })
+
+  it('does not add a selected key when the value of such an option is edited', async () => {
+    const wrapper = await openQuestion()
+
+    await wrapper.findAll('[data-qa="option-value"]')[1]?.setValue('nope')
+
+    expect(JSON.stringify(builderApi(wrapper).getData()[0]?.values)).toBe('[{"label":"Yes","value":"yes","selected":true},{"label":"No","value":"nope"}]')
+    expect(Object.keys(builderApi(wrapper).getData()[0]?.values?.[1] ?? {})).toEqual(['label', 'value'])
+    wrapper.unmount()
+  })
+
+  it('leaves an unselected option without the key untouched when another option is marked', async () => {
+    const threeOptions: FormDataField = { ...question, values: [...(question.values ?? []), { label: 'Maybe', value: 'maybe' }] }
+    const wrapper = mount(FormBuilder, { props: { modelValue: [threeOptions] }, attachTo: document.body })
+    builderApi(wrapper).toggleFieldEdit(builderApi(wrapper).getFieldIds()[0] ?? null)
+    await flushPromises()
+
+    await wrapper.findAll('[data-qa="option-selected"]')[1]?.setValue(true)
+
+    expect(JSON.stringify(builderApi(wrapper).getData()[0]?.values)).toBe('[{"label":"Yes","value":"yes","selected":false},{"label":"No","value":"no","selected":true},{"label":"Maybe","value":"maybe"}]')
+    wrapper.unmount()
+  })
+
+  it('gives the options of a new field from a preset without the key selected: false', async () => {
+    const wrapper = mount(FormBuilder, {
+      props: { modelValue: [], options: { fields: [{ type: 'radio-group', label: 'Yes/No', values: [{ label: 'Yes', value: 'yes', selected: true }, { label: 'No', value: 'no' }] }] } },
+    })
+
+    emitFrom(wrapper.findComponent(BuilderControlPanel), 'control-click', { type: 'radio-group', preset: { type: 'radio-group', label: 'Yes/No', values: [{ label: 'Yes', value: 'yes', selected: true }, { label: 'No', value: 'no' }] } })
+    await flushPromises()
+
+    expect(builderApi(wrapper).getData()[0]?.values).toEqual([{ label: 'Yes', value: 'yes', selected: true }, { label: 'No', value: 'no', selected: false }])
+    expect(Object.keys(builderApi(wrapper).getData()[0]?.values?.[1] ?? {})).toEqual(['label', 'value', 'selected'])
   })
 })

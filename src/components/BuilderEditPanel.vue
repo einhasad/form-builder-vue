@@ -75,14 +75,14 @@ function updateAttr(attr: string, value: unknown): void {
 
 function updateOptionLabel(index: number, label: string): void {
   const updated = getOptions().map((opt, i) =>
-    i === index ? { label, value: opt.value, selected: opt.selected } : opt,
+    i === index ? { ...opt, label } : opt,
   )
   updateAttr('values', updated)
 }
 
 function updateOptionValue(index: number, value: string): void {
   const updated = getOptions().map((opt, i) =>
-    i === index ? { label: opt.label, value, selected: opt.selected } : opt,
+    i === index ? { ...opt, value } : opt,
   )
   updateAttr('values', updated)
 }
@@ -91,9 +91,9 @@ function updateOptionSelected(index: number, selected: boolean): void {
   const exclusive = selected && isSingleChoice.value
   const updated = getOptions().map((opt, i) => {
     if (i === index) {
-      return { label: opt.label, value: opt.value, selected }
+      return { ...opt, selected }
     }
-    return exclusive ? { label: opt.label, value: opt.value, selected: false } : opt
+    return exclusive && opt.selected ? { ...opt, selected: false } : opt
   })
   updateAttr('values', updated)
 }
@@ -103,7 +103,7 @@ function onOptionSelectedChange(index: number, event: Event): void {
 }
 
 function onOptionSelectedClick(index: number, option: FormValueOption): void {
-  if (isSingleChoice.value && option.selected) {
+  if (isSingleChoice.value && option.selected === true) {
     updateOptionSelected(index, false)
   }
 }

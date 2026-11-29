@@ -219,7 +219,7 @@ The `BuilderOptions` type also declares `defaultFields`, `disabledFieldButtons`,
 
 `text`, `number`, `date`, `select`, `checkbox-group`, `radio-group`, `textarea`, `file`, `autocomplete`, `button`, `header`, `paragraph`, `hidden`, `checkbox`
 
-`FormDataField.type` is typed `FieldType | string`, so a field of a custom type registered with `useFieldRegistry().register()` needs no cast. `min`, `max`, `step`, `maxlength` and `rows` are typed `string | number`: the edit panel writes strings, and numbers in saved JSON load, render, validate and save back as numbers.
+`FormDataField.type` is typed `FieldType | string`, so a field of a custom type registered with `useFieldRegistry().register()` needs no cast. `min`, `max`, `step`, `maxlength` and `rows` are typed `string | number`: the edit panel writes strings, and numbers in saved JSON load, render, validate and save back as numbers. `selected` of an option is optional; a missing key means "not selected".
 
 ## Composables
 

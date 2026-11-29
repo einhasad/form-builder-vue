@@ -195,7 +195,7 @@ function addNewField(type: string, index?: number, rowId?: string, preset?: Cust
       newField.values = preset.values.map((v) => ({
         label: v.label,
         value: v.value,
-        selected: v.selected,
+        selected: v.selected ?? false,
       }))
     }
   }
