@@ -31,7 +31,7 @@ Measured by bundling a consumer with `esbuild --bundle --minify` and `vue` marke
 | | Size |
 |---|---:|
 | Tarball downloaded from the registry | **~58 KB** |
-| `node_modules/@einhasad-vue/form-builder-vue/` (ESM + UMD + CSS + `.d.ts` + the `./testing` entry) | **~236 KB** |
+| `node_modules/@einhasad-vue/form-builder-vue/` (ESM + UMD + CSS + `.d.ts` + the `./testing` entry) | **~237 KB** |
 
 Zero runtime dependencies — nothing transitive gets pulled in. Library is ESM, so modern bundlers tree-shake unused exports.
 
