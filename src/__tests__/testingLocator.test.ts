@@ -270,6 +270,50 @@ describe('FormBuilderLocator', () => {
     ])
   })
 
+  it('clears the correct option of a single-choice field and leaves an unmarked one alone', async () => {
+    const { builder, data } = setup()
+    const field = builder.field('works')
+    await builder.openEdit(field)
+
+    await builder.clearCorrectOption(field, 1)
+    expect(data()[1]?.values?.map((option) => option.selected)).toEqual([true, false])
+
+    await builder.clearCorrectOption(field, 0)
+    expect(data()[1]?.values?.map((option) => option.selected)).toEqual([false, false])
+  })
+
+  it('clears a correct option of a multi-choice field', async () => {
+    const { builder, data } = setup()
+    const field = await builder.addPreset('Yes/No/Maybe')
+    await builder.openEdit(field)
+    await builder.markCorrectOption(field, 0)
+    await builder.markCorrectOption(field, 1)
+
+    await builder.clearCorrectOption(field, 0)
+
+    expect(data()[2]?.values?.map((option) => option.selected).slice(0, 2)).toEqual([false, true])
+  })
+
+  it('finds a field whose name has a double quote and a backslash', async () => {
+    const { builder } = setup()
+    const field = builder.field('full-name')
+    await builder.openEdit(field)
+
+    await builder.setAttribute(field, 'name', 'size "5\\6"')
+
+    expect(await builder.field('size "5\\6"').getAttribute('data-field-label')).toBe('Full name')
+  })
+
+  it('treats a double quote in a type or an attribute name as text, not as selector syntax', async () => {
+    const { builder } = setup()
+    const field = builder.field('full-name')
+    await builder.openEdit(field)
+
+    expect(await builder.control('text"], [data-qa="control-item').count()).toBe(0)
+    expect(await builder.fieldsOfType('text"], [data-qa="builder-field').count()).toBe(0)
+    expect(await builder.attribute(field, 'label"], [data-qa="edit-attr').count()).toBe(0)
+  })
+
   it('copies a field', async () => {
     const { builder, data } = setup()
 

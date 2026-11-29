@@ -4,8 +4,8 @@ function qa(name: string): string {
   return `[data-qa="${name}"]`
 }
 
-function escapeAttributeValue(text: string): string {
-  return text.replace(/["\\]/g, '\\$&')
+function qaWith(name: string, attribute: string, value: string): string {
+  return `${qa(name)}[${attribute}="${value.replace(/["\\]/g, '\\$&')}"]`
 }
 
 function escapeRegExp(text: string): string {
@@ -24,7 +24,7 @@ export class FormBuilderLocator {
   }
 
   control(type: string): Locator {
-    return this.scope.locator(`${qa('control-item')}[data-type="${type}"]`)
+    return this.scope.locator(qaWith('control-item', 'data-type', type))
   }
 
   preset(label: string): Locator {
@@ -36,15 +36,15 @@ export class FormBuilderLocator {
   }
 
   field(name: string): Locator {
-    return this.scope.locator(`${qa('builder-field')}[data-field-name="${name}"]`)
+    return this.scope.locator(qaWith('builder-field', 'data-field-name', name))
   }
 
   fieldsOfType(type: string): Locator {
-    return this.scope.locator(`${qa('builder-field')}[data-field-type="${type}"]`)
+    return this.scope.locator(qaWith('builder-field', 'data-field-type', type))
   }
 
   fieldByLabel(label: string): Locator {
-    return this.scope.locator(`${qa('builder-field')}[data-field-label="${escapeAttributeValue(label)}"]`)
+    return this.scope.locator(qaWith('builder-field', 'data-field-label', label))
   }
 
   get saveButton(): Locator {
@@ -68,7 +68,7 @@ export class FormBuilderLocator {
   }
 
   attribute(field: Locator, attr: string): Locator {
-    return this.editPanel(field).locator(`${qa('edit-attr')}[data-attr="${attr}"]`)
+    return this.editPanel(field).locator(qaWith('edit-attr', 'data-attr', attr))
   }
 
   async openEdit(field: Locator): Promise<void> {
@@ -138,6 +138,13 @@ export class FormBuilderLocator {
 
   async markCorrectOption(field: Locator, index: number): Promise<void> {
     await this.correctOptionMarkers(field).nth(index).check()
+  }
+
+  async clearCorrectOption(field: Locator, index: number): Promise<void> {
+    const marker = this.correctOptionMarkers(field).nth(index)
+    if (await marker.isChecked()) {
+      await marker.click()
+    }
   }
 
   async copy(field: Locator): Promise<void> {

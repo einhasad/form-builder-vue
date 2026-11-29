@@ -750,7 +750,7 @@ const TESTING_HELPER_ROWS = [
   ['attribute(field, attr), readAttribute(field, attr), setAttribute(field, attr, value)', 'Row of one attribute; read or set it as string (text and subtype) or boolean (checkboxes).'],
   ['setLabel(field, label), setRequired(field, required)', 'Shortcuts for the two most used attributes.'],
   ['options(field), addOption(field), setOptionLabel(field, index, label)', 'Option rows of a choice field.'],
-  ['correctOptionMarkers(field), markCorrectOption(field, index)', 'The "selected" radios or checkboxes of the options.'],
+  ['correctOptionMarkers(field), markCorrectOption(field, index), clearCorrectOption(field, index)', 'The "selected" radios or checkboxes of the options; mark one, or clear a marked one (radio or checkbox).'],
   ['copy(field)', 'Copy and wait for the new field.'],
   ['clickRemove(field), remove(field, confirm?)', 'Click remove only, or click, run your confirm step and wait until the field is gone.'],
   ['dragToTop(field)', 'Drag the field by its header above the first field.'],

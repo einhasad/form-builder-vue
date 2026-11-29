@@ -64,6 +64,36 @@ test.describe('testing entry · FormBuilderLocator', () => {
     await expect(page.locator('[data-qa="model-json"]')).toContainText('"label": "Maybe"')
   })
 
+  test('clears the correct option of single-choice and multi-choice fields', async ({ page }) => {
+    const modelJson = page.locator('[data-qa="model-json"]')
+    const radios = await builder.addField('radio-group')
+    await builder.openEdit(radios)
+    await builder.markCorrectOption(radios, 1)
+
+    await builder.clearCorrectOption(radios, 0)
+    await expect(builder.correctOptionMarkers(radios).nth(1)).toBeChecked()
+    await builder.clearCorrectOption(radios, 1)
+    await expect(builder.correctOptionMarkers(radios).nth(1)).not.toBeChecked()
+    expect(await modelJson.innerText()).not.toContain('"selected": true')
+
+    await builder.closeEdit(radios)
+    const checkboxes = await builder.addField('checkbox-group')
+    await builder.openEdit(checkboxes)
+    await builder.markCorrectOption(checkboxes, 0)
+    await builder.clearCorrectOption(checkboxes, 0)
+    await expect(builder.correctOptionMarkers(checkboxes).nth(0)).not.toBeChecked()
+  })
+
+  test('finds a field whose name has a double quote', async () => {
+    const field = await builder.addField('text')
+    await builder.openEdit(field)
+
+    await builder.setAttribute(field, 'name', 'size "5"')
+
+    await expect(builder.field('size "5"')).toHaveAttribute('data-field-type', 'text')
+    await expect(builder.fieldsOfType('text"], [data-qa="builder-field')).toHaveCount(0)
+  })
+
   test('copies and removes a field', async () => {
     const field = await builder.addField('number')
 
