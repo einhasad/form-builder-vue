@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The npm package no longer contains the demo site's `colors_and_type.css`, `favicon.svg` and `logomark.svg`; they were copied into `dist/` by mistake and were never part of `exports`.
 - The edit panel no longer throws for a field of a custom type whose attributes include `subtype`; it shows an empty subtype list.
 
 ## [0.4.0] - 2026-11-26
