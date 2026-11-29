@@ -24,7 +24,7 @@ function onInput(event: Event): void {
 
 function getRows(): number {
   const rows = props.field.rows
-  return rows ? parseInt(rows, 10) : 3
+  return rows ? parseInt(String(rows), 10) : 3
 }
 </script>
 

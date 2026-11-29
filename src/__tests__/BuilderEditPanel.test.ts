@@ -637,6 +637,20 @@ describe('BuilderEditPanel', () => {
     expect(wrapper.find('[data-qa="style-btn-primary"]').classes()).toContain('active')
   })
 
+  it('renders an empty subtype select for a custom type string', () => {
+    const wrapper = mount(defineComponent({
+      setup() {
+        provideBuilderRegistry({ ...fullRegistry, getDefaultAttrs: () => ['subtype'] })
+      },
+      render() {
+        return h(BuilderEditPanel, { field: { type: 'signature', label: 'Sign', name: 's' }, fieldId: 'a', disabledAttrs: [] })
+      },
+    }))
+    const select = wrapper.find('[data-qa="attr-select"]')
+    expect(select.exists()).toBe(true)
+    expect(select.findAll('option')).toHaveLength(0)
+  })
+
   it('renders an empty subtype select for a type without subtypes', () => {
     const wrapper = mount(defineComponent({
       setup() {

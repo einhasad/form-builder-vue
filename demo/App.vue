@@ -1616,6 +1616,12 @@ onUnmounted(() => {
                 it back to <code>FormBuilder</code> or <code>FormRenderer</code>; header and paragraph fields have no
                 <code>name</code>.
               </p>
+              <p data-qa="form-data-field-types">
+                <code>type</code> is a <code>FieldType</code> or the string of a custom type registered with
+                <code>useFieldRegistry().register()</code>. <code>min</code>, <code>max</code>, <code>step</code>,
+                <code>maxlength</code> and <code>rows</code> are <code>string | number</code>: the edit panel writes
+                strings, and numbers in saved JSON are kept as numbers.
+              </p>
               <div class="codeblock">
                 <div class="codeblock-body">
                   <pre><code>{{ FORM_DATA_FIELD_SAMPLE }}</code></pre>

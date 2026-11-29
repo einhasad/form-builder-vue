@@ -12,7 +12,7 @@ export interface FormValueOption {
  * Index signature preserves typeUserAttrs extensibility.
  */
 export interface FormDataField {
-  type: FieldType
+  type: FieldType | (string & Record<never, never>)
   subtype?: string
   label: string
   name?: string
@@ -29,11 +29,11 @@ export interface FormDataField {
   other?: boolean
   inline?: boolean
   toggle?: boolean
-  min?: string
-  max?: string
-  step?: string
-  maxlength?: string
-  rows?: string
+  min?: string | number
+  max?: string | number
+  step?: string | number
+  maxlength?: string | number
+  rows?: string | number
   style?: string
   requireValidOption?: boolean
   userData?: string[]

@@ -137,7 +137,8 @@ function moveOption(index: number, offset: number): void {
 }
 
 function getSubtypes(): string[] {
-  return SUBTYPE_MAP[props.field.type]
+  const builtInSubtypes: Record<string, string[] | undefined> = SUBTYPE_MAP
+  return builtInSubtypes[props.field.type] ?? []
 }
 
 function getSubtypeValue(): string {

@@ -18,10 +18,10 @@ function rangeErrors(field: FormDataField, text: string, t: Translate): string[]
   const value = Number(text)
   const errors: string[] = []
   if (field.min !== undefined && field.min !== '' && value < Number(field.min)) {
-    errors.push(format(t('validationMin'), { label: field.label, min: field.min }))
+    errors.push(format(t('validationMin'), { label: field.label, min: String(field.min) }))
   }
   if (field.max !== undefined && field.max !== '' && value > Number(field.max)) {
-    errors.push(format(t('validationMax'), { label: field.label, max: field.max }))
+    errors.push(format(t('validationMax'), { label: field.label, max: String(field.max) }))
   }
   return errors
 }
@@ -33,7 +33,7 @@ function answerErrors(field: FormDataField, answer: string[], t: Translate): str
   const text = answer.join('')
   const errors: string[] = []
   if (field.maxlength && text.length > Number(field.maxlength)) {
-    errors.push(format(t('validationMaxlength'), { label: field.label, maxlength: field.maxlength }))
+    errors.push(format(t('validationMaxlength'), { label: field.label, maxlength: String(field.maxlength) }))
   }
   if (field.type === FieldType.Number) {
     errors.push(...rangeErrors(field, text, t))

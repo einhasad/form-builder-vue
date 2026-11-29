@@ -3,7 +3,7 @@ import type { FormDataField } from '../types/form-data'
 
 const NON_ANSWER_TYPES = new Set<string>([FieldType.Button, FieldType.Checkbox])
 
-function toNumber(value: string | undefined, fallback: number): number {
+function toNumber(value: string | number | undefined, fallback: number): number {
   const parsed = Number(value)
   return value !== undefined && value !== '' && Number.isFinite(parsed) ? parsed : fallback
 }

@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Behavior:** in the edit panel the "selected" marker of a single-choice field (`radio-group`, `autocomplete`, `select` without `multiple`) is a radio button instead of a checkbox; multi-choice fields keep checkboxes. Clicking the selected radio again clears it, so "no default" stays reachable. Stored data is unchanged. Remove workarounds that rewrite `input.type` of `[data-qa="option-selected"]`; tests that call `uncheck()` on that marker must click it instead.
 - The options editor and the Button style list in the edit panel are labelled groups (`role="group"` + `aria-labelledby`).
+- **Types:** `FormDataField.type` is `FieldType | string` (custom types registered with `useFieldRegistry().register()` no longer need a cast), and `min`, `max`, `step`, `maxlength` and `rows` are `string | number`. Saved data is unchanged: numbers loaded from stored JSON stay numbers, the edit panel still writes strings. TypeScript code that passes `field.type` where a `FieldType` is required (for example `SUBTYPE_MAP[field.type]`) or `field.min` where a `string` is required must narrow the value or wrap it in `String(...)`.
+
+### Fixed
+
+- The edit panel no longer throws for a field of a custom type whose attributes include `subtype`; it shows an empty subtype list.
 
 ## [0.4.0] - 2026-11-26
 
