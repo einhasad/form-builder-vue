@@ -227,6 +227,8 @@ The `BuilderOptions` type also declares `defaultFields`, `disabledFieldButtons`,
 
 `FormDataField.type` is typed `FieldType | string`, so a field of a custom type registered with `useFieldRegistry().register()` needs no cast. `min`, `max`, `step`, `maxlength` and `rows` are typed `string | number`: the edit panel writes strings, and numbers in saved JSON load, render, validate and save back as numbers. `selected` of an option is optional; a missing key means "not selected".
 
+In the edit panel the "selected" marker of an option is a radio button for single-choice fields (`radio-group`, `autocomplete`, `select` without `multiple`) and a checkbox for multi-choice fields. Clicking the selected radio again, or pressing Space on it, clears it, so "no default" stays reachable with mouse and keyboard.
+
 ## Composables
 
 All internal composables are exported for advanced usage:

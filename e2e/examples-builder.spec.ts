@@ -85,6 +85,29 @@ test.describe('examples · FormBuilder basic', () => {
     expect(await page.locator('[data-qa="model-json"]').innerText()).not.toContain('"selected": true')
   })
 
+  test('keyboard: Space on the selected radio clears it, Space on another radio selects it', async ({ page }) => {
+    await page.locator('[data-qa="control-item"][data-type="radio-group"]').click()
+    await page.locator('[data-qa="field-edit-btn"]').first().click()
+    const markers = page.locator('[data-qa="edit-panel"] [data-qa="option-selected"]')
+    const modelJson = page.locator('[data-qa="model-json"]')
+    await markers.nth(0).click()
+    await expect(markers.nth(0)).toBeChecked()
+
+    await markers.nth(0).focus()
+    await page.keyboard.press('Space')
+    await expect(markers.nth(0)).not.toBeChecked()
+    await expect(markers.nth(0)).toBeFocused()
+    expect(await modelJson.innerText()).not.toContain('"selected": true')
+
+    await page.keyboard.press('Space')
+    await expect(markers.nth(0)).toBeChecked()
+    expect(await modelJson.innerText()).toMatch(/"value": "option-1",\s+"selected": true/)
+
+    await page.keyboard.press('Space')
+    await expect(markers.nth(0)).not.toBeChecked()
+    expect(await modelJson.innerText()).not.toContain('"selected": true')
+  })
+
   test('multi-choice field keeps checkboxes as selected markers', async ({ page }) => {
     await page.locator('[data-qa="control-item"][data-type="checkbox-group"]').click()
     await page.locator('[data-qa="field-edit-btn"]').first().click()

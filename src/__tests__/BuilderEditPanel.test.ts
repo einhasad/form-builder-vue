@@ -494,6 +494,73 @@ describe('BuilderEditPanel', () => {
     expect(lastValues(wrapper)?.map((o) => o.selected)).toEqual([false, false, false])
   })
 
+  it('Space on the selected radio of a single-choice field leaves none selected', async () => {
+    const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: threeOptions() })
+    const selectedRadio = wrapper.findAll('[data-qa="option-selected"]')[0]?.element as HTMLInputElement
+    const keydown = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+    const keyup = new KeyboardEvent('keyup', { key: ' ', bubbles: true, cancelable: true })
+
+    selectedRadio.dispatchEvent(keydown)
+    selectedRadio.dispatchEvent(keyup)
+    await wrapper.vm.$nextTick()
+
+    expect(lastValues(wrapper)?.map((o) => o.selected)).toEqual([false, false, false])
+    expect(wrapper.findComponent(BuilderEditPanel).emitted('update:field')).toHaveLength(1)
+    expect(keydown.defaultPrevented).toBe(true)
+    expect(keyup.defaultPrevented).toBe(true)
+  })
+
+  it('Space on an unselected radio is left to the browser, which selects it', () => {
+    const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: threeOptions() })
+    const unselectedRadio = wrapper.findAll('[data-qa="option-selected"]')[1]?.element as HTMLInputElement
+    const keydown = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+    const keyup = new KeyboardEvent('keyup', { key: ' ', bubbles: true, cancelable: true })
+
+    unselectedRadio.dispatchEvent(keydown)
+    unselectedRadio.dispatchEvent(keyup)
+
+    expect(wrapper.findComponent(BuilderEditPanel).emitted('update:field')).toBeUndefined()
+    expect(keydown.defaultPrevented).toBe(false)
+    expect(keyup.defaultPrevented).toBe(false)
+  })
+
+  it('Space on a selected checkbox of a multi-choice field is left to the browser', () => {
+    const wrapper = createWrapper({ type: FieldType.CheckboxGroup, label: 'L', name: 'n', access: false, values: threeOptions() })
+    const selectedCheckbox = wrapper.findAll('[data-qa="option-selected"]')[0]?.element as HTMLInputElement
+    const keydown = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+
+    selectedCheckbox.dispatchEvent(keydown)
+
+    expect(wrapper.findComponent(BuilderEditPanel).emitted('update:field')).toBeUndefined()
+    expect(keydown.defaultPrevented).toBe(false)
+  })
+
+  it('only the Space release that follows a cleared radio is swallowed', async () => {
+    const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: threeOptions() })
+    const selectedRadio = wrapper.findAll('[data-qa="option-selected"]')[0]?.element as HTMLInputElement
+    selectedRadio.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }))
+    selectedRadio.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true, cancelable: true }))
+    await wrapper.vm.$nextTick()
+    const nextKeyup = new KeyboardEvent('keyup', { key: ' ', bubbles: true, cancelable: true })
+
+    selectedRadio.dispatchEvent(nextKeyup)
+
+    expect(nextKeyup.defaultPrevented).toBe(false)
+  })
+
+  it('a Space release after focus left the cleared radio is not swallowed', async () => {
+    const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: threeOptions() })
+    const [selectedRadio, otherRadio] = wrapper.findAll('[data-qa="option-selected"]').map((marker) => marker.element as HTMLInputElement)
+    selectedRadio?.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }))
+    selectedRadio?.dispatchEvent(new FocusEvent('blur'))
+    await wrapper.vm.$nextTick()
+    const keyupElsewhere = new KeyboardEvent('keyup', { key: ' ', bubbles: true, cancelable: true })
+
+    otherRadio?.dispatchEvent(keyupElsewhere)
+
+    expect(keyupElsewhere.defaultPrevented).toBe(false)
+  })
+
   it('clicking an unselected radio selects it with a single update', async () => {
     const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: threeOptions() })
     await wrapper.findAll('[data-qa="option-selected"]')[1]?.trigger('click')

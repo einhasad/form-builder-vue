@@ -1544,6 +1544,12 @@ onUnmounted(() => {
                   </div>
                 </div>
               </div>
+              <p id="selected-marker" data-qa="selected-marker-doc">
+                In the edit panel the &ldquo;selected&rdquo; marker of an option is a radio button for single-choice
+                fields (<code>radio-group</code>, <code>autocomplete</code>, <code>select</code> without
+                <code>multiple</code>) and a checkbox for multi-choice fields. Clicking the selected radio again, or
+                pressing Space on it, clears it, so &ldquo;no default&rdquo; stays reachable with mouse and keyboard.
+              </p>
             </section>
 
             <!-- Tip callout -->

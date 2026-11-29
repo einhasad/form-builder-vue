@@ -121,6 +121,27 @@ function onOptionSelectedClick(index: number, option: FormValueOption): void {
   }
 }
 
+let spaceClearedSelection = false
+
+function onOptionSelectedSpaceDown(index: number, option: FormValueOption, event: KeyboardEvent): void {
+  if (isSingleChoice.value && option.selected === true) {
+    event.preventDefault()
+    spaceClearedSelection = true
+    updateOptionSelected(index, false)
+  }
+}
+
+function onOptionSelectedSpaceUp(event: KeyboardEvent): void {
+  if (spaceClearedSelection) {
+    event.preventDefault()
+    spaceClearedSelection = false
+  }
+}
+
+function onOptionSelectedBlur(): void {
+  spaceClearedSelection = false
+}
+
 function nextOptionNumber(options: FormValueOption[]): number {
   const taken = new Set(options.map((opt) => opt.value))
   let next = options.length + 1
@@ -259,6 +280,9 @@ function getOptions(): FormValueOption[] {
                 data-qa="option-selected"
                 @change="onOptionSelectedChange(idx, $event)"
                 @click="onOptionSelectedClick(idx, option)"
+                @keydown.space="onOptionSelectedSpaceDown(idx, option, $event)"
+                @keyup.space="onOptionSelectedSpaceUp"
+                @blur="onOptionSelectedBlur"
               >
               <input
                 type="text"
