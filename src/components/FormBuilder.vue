@@ -228,18 +228,19 @@ function resolveInternalId(fieldId: string): string | undefined {
   return builder.findFieldIdByName(fieldId)
 }
 
-const pendingConfirmations = new Set<string>()
+const latestQuestionBySubject = new Map<string, number>()
+let askedQuestions = 0
 
-async function hostConfirms(key: string, request: ConfirmRequest, confirm: NonNullable<BuilderOptions['confirm']>): Promise<boolean> {
-  if (pendingConfirmations.has(key)) {
+async function hostConfirms(subject: string, request: ConfirmRequest, confirm: NonNullable<BuilderOptions['confirm']>): Promise<boolean> {
+  askedQuestions += 1
+  const question = askedQuestions
+  latestQuestionBySubject.set(subject, question)
+  const confirmed = await confirm(request)
+  if (latestQuestionBySubject.get(subject) !== question) {
     return false
   }
-  pendingConfirmations.add(key)
-  try {
-    return await confirm(request)
-  } finally {
-    pendingConfirmations.delete(key)
-  }
+  latestQuestionBySubject.delete(subject)
+  return confirmed
 }
 
 async function handleFieldRemoved(payload: { fieldId: string; field: FormDataField }): Promise<void> {

@@ -208,6 +208,40 @@ test.describe('examples · FormBuilder confirm option', () => {
     await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(0)
   })
 
+  test('a second remove replaces the open question and only its field is removed', async ({ page }) => {
+    await page.locator('[data-qa="control-item"][data-type="number"]').click()
+    const fields = page.locator('[data-qa="builder-field"]')
+    await expect(fields).toHaveCount(2)
+
+    await fields.nth(0).locator('[data-qa="field-remove-btn"]').click()
+    await expect(page.locator('[data-qa="host-confirm-text"]')).toHaveText('Remove "Text Field"?')
+    await fields.nth(1).locator('[data-qa="field-remove-btn"]').click()
+    await expect(page.locator('[data-qa="host-confirm-text"]')).toHaveText('Remove "Number"?')
+    await page.locator('[data-qa="host-confirm-yes"]').click()
+
+    await expect(fields).toHaveCount(1)
+    await expect(fields).toHaveAttribute('data-field-type', 'text')
+    await expect(page.locator('[data-qa="host-confirm"]')).toHaveCount(0)
+
+    await fields.locator('[data-qa="field-remove-btn"]').click()
+    await page.locator('[data-qa="host-confirm-yes"]').click()
+    await expect(fields).toHaveCount(0)
+  })
+
+  test('removing the same field again while its question is open asks again', async ({ page }) => {
+    const removeButton = page.locator('[data-qa="field-remove-btn"]')
+    await removeButton.click()
+    await removeButton.click()
+    await expect(page.locator('[data-qa="host-confirm-text"]')).toHaveText('Remove "Text Field"?')
+
+    await page.locator('[data-qa="host-confirm-no"]').click()
+    await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(1)
+
+    await removeButton.click()
+    await page.locator('[data-qa="host-confirm-yes"]').click()
+    await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(0)
+  })
+
   test('clear waits for the host answer', async ({ page }) => {
     await page.locator('[data-qa="action-clear"]').click()
     await expect(page.locator('[data-qa="host-confirm-text"]')).toHaveText('Clear all fields?')

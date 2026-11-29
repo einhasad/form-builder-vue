@@ -83,7 +83,7 @@ describe('FormBuilder confirm option', () => {
     expect(fieldCount(wrapper)).toBe(1)
   })
 
-  it('asks once while the answer for the same field is pending', async () => {
+  it('asks again while the answer for the same field is pending and ignores the superseded answer', async () => {
     const host = deferredAnswer()
     const wrapper = mountBuilder({ confirm: host.confirm })
     const removeButton = wrapper.find('[data-qa="field-remove-btn"]')
@@ -91,13 +91,62 @@ describe('FormBuilder confirm option', () => {
     await removeButton.trigger('click')
     await removeButton.trigger('click')
     await flushPromises()
-    expect(host.requests).toHaveLength(1)
+    expect(host.requests).toHaveLength(2)
 
-    host.answer(false)
+    host.answer(true)
+    await flushPromises()
+    expect(fieldCount(wrapper)).toBe(2)
+
+    host.answer(true)
+    await flushPromises()
+    expect(fieldCount(wrapper)).toBe(1)
+    expect(wrapper.emitted('field-removed')).toHaveLength(1)
+  })
+
+  it('ignores a superseded answer that arrives after the newer question was declined', async () => {
+    const answers: ((confirmed: boolean) => void)[] = []
+    const wrapper = mountBuilder({ confirm: async () => new Promise<boolean>((resolve) => { answers.push(resolve) }) })
+    const removeButton = wrapper.find('[data-qa="field-remove-btn"]')
+    await removeButton.trigger('click')
+    await removeButton.trigger('click')
+
+    answers[1]?.(false)
+    await flushPromises()
+    answers[0]?.(true)
+    await flushPromises()
+
+    expect(fieldCount(wrapper)).toBe(2)
+    expect(wrapper.emitted('field-removed')).toBeUndefined()
+  })
+
+  it('keeps the remove button working for a host whose promise never settles on cancel', async () => {
+    const confirm = vi.fn<(request: ConfirmRequest) => Promise<boolean>>()
+      .mockReturnValueOnce(new Promise<boolean>(() => undefined))
+      .mockResolvedValueOnce(true)
+    const wrapper = mountBuilder({ confirm })
+    const removeButton = wrapper.find('[data-qa="field-remove-btn"]')
+
+    await removeButton.trigger('click')
     await flushPromises()
     await removeButton.trigger('click')
     await flushPromises()
-    expect(host.requests).toHaveLength(2)
+
+    expect(confirm).toHaveBeenCalledTimes(2)
+    expect(fieldCount(wrapper)).toBe(1)
+  })
+
+  it('answers questions about different fields independently', async () => {
+    const host = deferredAnswer()
+    const wrapper = mountBuilder({ confirm: host.confirm })
+    const removeButtons = wrapper.findAll('[data-qa="field-remove-btn"]')
+    await removeButtons[0]?.trigger('click')
+    await removeButtons[1]?.trigger('click')
+
+    host.answer(false)
+    host.answer(true)
+    await flushPromises()
+
+    expect(wrapper.findAll('[data-qa="builder-field"]').map((field) => field.attributes('data-field-name'))).toEqual(['a'])
   })
 
   it('emits no field-removed when the field is gone before the host answers', async () => {
@@ -138,7 +187,6 @@ describe('FormBuilder confirm option', () => {
     const wrapper = mountBuilder({ confirm: host.confirm })
 
     await wrapper.find('[data-qa="action-clear"]').trigger('click')
-    await wrapper.find('[data-qa="action-clear"]').trigger('click')
     await flushPromises()
 
     expect(host.requests).toEqual([{ action: 'clear' }])
@@ -148,6 +196,25 @@ describe('FormBuilder confirm option', () => {
     host.answer(true)
     await flushPromises()
 
+    expect(fieldCount(wrapper)).toBe(0)
+    expect(wrapper.emitted('clear')).toHaveLength(1)
+  })
+
+  it('asks again when Clear is used while its question is pending and clears once, on the latest answer', async () => {
+    const host = deferredAnswer()
+    const wrapper = mountBuilder({ confirm: host.confirm })
+
+    await wrapper.find('[data-qa="action-clear"]').trigger('click')
+    await wrapper.find('[data-qa="action-clear"]').trigger('click')
+    await flushPromises()
+    expect(host.requests).toEqual([{ action: 'clear' }, { action: 'clear' }])
+
+    host.answer(true)
+    await flushPromises()
+    expect(fieldCount(wrapper)).toBe(2)
+
+    host.answer(true)
+    await flushPromises()
     expect(fieldCount(wrapper)).toBe(0)
     expect(wrapper.emitted('clear')).toHaveLength(1)
   })

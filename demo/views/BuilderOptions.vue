@@ -40,6 +40,7 @@ const hostConfirm = ref(false)
 const hostQuestion = ref<{ text: string; answer: (confirmed: boolean) => void } | null>(null)
 
 function askHost(request: ConfirmRequest): Promise<boolean> {
+  hostQuestion.value?.answer(false)
   return new Promise((resolve) => {
     hostQuestion.value = {
       text: request.action === 'remove' ? `Remove "${request.field?.label ?? ''}"?` : 'Clear all fields?',
