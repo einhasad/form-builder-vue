@@ -20,13 +20,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Behavior:** in the edit panel the "selected" marker of a single-choice field (`radio-group`, `autocomplete`, `select` without `multiple`) is a radio button instead of a checkbox; multi-choice fields keep checkboxes. Clicking the selected radio again, or pressing Space on it, clears it, so "no default" stays reachable with mouse and keyboard. Turning `multiple` off on a `select` with several selected options keeps the last of them; a single-choice field loaded with several selected options is not rewritten, the panel shows the last one until the user picks or clears an option. Stored data is unchanged. Remove workarounds that rewrite `input.type` of `[data-qa="option-selected"]`; tests that call `uncheck()` on that marker must click it instead.
+- **Behavior:** the `clear` function of the `actions` slot returns `Promise<void>` instead of `void`, because it waits for `confirm`. Without `confirm` it still clears before it returns; code that reads the stage after calling it with `confirm` set must await it.
+- **Behavior:** a host that already passed `notify` (it was accepted but ignored) now gets calls on Clear: `success` after the fields were removed, `warning` when the stage was already empty. Drop your own toast for Clear, or leave `success` / `warning` out of `notify`.
+- **Package contents:** `dist/colors_and_type.css`, `dist/favicon.svg` and `dist/logomark.svg` left the npm package. They are assets of the demo site, were copied into `dist/` by mistake and were never part of `exports`. A direct file or CDN link to one of them (for example `…/form-builder-vue/dist/colors_and_type.css`) must pin `@0.4.0`.
 - The options editor and the Button style list in the edit panel are labelled groups (`role="group"` + `aria-labelledby`), and the label and value inputs of every option have an accessible name (the `label` / `value` i18n texts).
 - **Types:** `FormDataField.type` is `FieldType | string` (custom types registered with `useFieldRegistry().register()` no longer need a cast), and `min`, `max`, `step`, `maxlength` and `rows` are `string | number`. Saved data is unchanged: numbers loaded from stored JSON stay numbers, the edit panel still writes strings. TypeScript code that passes `field.type` where a `FieldType` is required (for example `SUBTYPE_MAP[field.type]`) or `field.min` where a `string` is required must narrow the value or wrap it in `String(...)`.
 - **Types:** `FormValueOption.selected` is optional, because payloads saved by the original formBuilder omit it on unselected options; a missing key means "not selected". TypeScript code that needs a `boolean` reads `option.selected === true`. Editing an option in the edit panel keeps its other keys as they were (an absent `selected` stays absent, unknown keys are kept); options of a new field always get `selected`.
 
 ### Fixed
 
-- The npm package no longer contains the demo site's `colors_and_type.css`, `favicon.svg` and `logomark.svg`; they were copied into `dist/` by mistake and were never part of `exports`.
 - The edit panel no longer throws for a field of a custom type whose attributes include `subtype`; it shows an empty subtype list.
 
 ## [0.4.0] - 2026-11-26
