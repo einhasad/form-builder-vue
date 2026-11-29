@@ -14,15 +14,15 @@ Drag-and-drop form builder and renderer for Vue 3 — TypeScript-first, zero jQu
 
 ## Size
 
-Measured against `@einhasad-vue/form-builder-vue@0.1.0` on a clean install. **`vue` is a peer dependency — the numbers below are the delta you pay on top of an existing Vue app**; Vue's own runtime (~11 KB gzip) is not counted because your app already has it. CSS is required for the builder's drag preview; the renderer works without it.
+Measured against `@einhasad-vue/form-builder-vue@0.5.0` on a clean install. **`vue` is a peer dependency — the numbers below are the delta you pay on top of an existing Vue app**; Vue's own runtime is not counted because your app already has it. CSS is required for the builder's drag preview; the renderer works without it.
 
 ### What actually reaches the browser
 
 | Import | Raw (min) | gzip | brotli |
 |---|---:|---:|---:|
-| `FormBuilder` + `FormRenderer` (everything) | 45 KB | **~12 KB** | ~11 KB |
-| `FormRenderer` only (tree-shaken) | 22 KB | **~6 KB** | ~5 KB |
-| `form-builder-vue.css` (required for builder UI) | 20 KB | **~3.5 KB** | ~3 KB |
+| `FormBuilder` + `FormRenderer` (everything) | 58 KB | **~17 KB** | ~15 KB |
+| `FormRenderer` only (tree-shaken) | 28 KB | **~8 KB** | ~7 KB |
+| `form-builder-vue.css` (required for builder UI) | 22 KB | **~4 KB** | ~3.5 KB |
 
 Measured by bundling a consumer with `esbuild --bundle --minify` and `vue` marked external.
 
@@ -30,8 +30,8 @@ Measured by bundling a consumer with `esbuild --bundle --minify` and `vue` marke
 
 | | Size |
 |---|---:|
-| Tarball downloaded from the registry | **~38 KB** |
-| `node_modules/@einhasad-vue/form-builder-vue/` (ESM + UMD + CSS + `.d.ts`) | **~172 KB** |
+| Tarball downloaded from the registry | **~57 KB** |
+| `node_modules/@einhasad-vue/form-builder-vue/` (ESM + UMD + CSS + `.d.ts` + the `./testing` entry) | **~233 KB** |
 
 Zero runtime dependencies — nothing transitive gets pulled in. Library is ESM, so modern bundlers tree-shake unused exports.
 
