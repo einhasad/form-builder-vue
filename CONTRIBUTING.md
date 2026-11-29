@@ -19,7 +19,7 @@ Every PR must pass the same gate CI runs:
 npm run lint           # ESLint
 npm run typecheck      # vue-tsc --noEmit against tsconfig.build.json
 npm run test:coverage  # Vitest with 100% coverage threshold
-npm run build          # Vite library build + .d.ts rollup
+npm run build          # Vite library build + .d.ts rollup, then the ./testing entry
 ```
 
 All four must be clean. CI runs them on every push and pull request against `main`.
@@ -27,7 +27,7 @@ All four must be clean. CI runs them on every push and pull request against `mai
 ## Testing
 
 - **Unit / component tests** live in `src/__tests__/` — Vitest + `@vue/test-utils`. Coverage threshold is **100%** for statements, branches, functions and lines; add tests alongside any new branch.
-- **E2E tests** live in `e2e/`. `demo.spec.ts`, `examples-builder.spec.ts`, and `examples-renderer.spec.ts` run against the local Vite demo and are safe to run in CI.
+- **E2E tests** live in `e2e/`. `demo.spec.ts`, `examples-builder.spec.ts`, `examples-renderer.spec.ts` and `testing-locator.spec.ts` (the `./testing` Playwright helper) run against the local Vite demo and are safe to run in CI.
 
 ## Conventions
 

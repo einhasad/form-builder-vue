@@ -120,6 +120,7 @@ function onUpdateField(payload: { fieldId: string; updates: Partial<FormDataFiel
     data-qa="builder-field"
     :data-field-type="props.field.type"
     :data-field-name="props.field.name"
+    :data-field-label="props.field.label"
     @dragstart="onDragStart"
     @dragend="onDragEnd"
   >

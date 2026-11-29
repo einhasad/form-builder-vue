@@ -19,6 +19,7 @@ env.d.ts
 
 # ---- Build / dev configs ----
 vite.config.ts
+vite.testing.config.ts
 vitest.config.ts
 tsconfig.json
 tsconfig.build.json

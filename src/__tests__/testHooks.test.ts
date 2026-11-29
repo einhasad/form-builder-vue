@@ -48,6 +48,7 @@ describe('stable test hooks', () => {
 
     expect(stageFields.map((field) => field.attributes('data-field-type'))).toEqual(['header', 'text', 'radio-group'])
     expect(stageFields.map((field) => field.attributes('data-field-name'))).toEqual([undefined, 'full-name', 'works'])
+    expect(stageFields.map((field) => field.attributes('data-field-label'))).toEqual(['Section', 'Full name', 'Works?'])
     expect(wrapper.find('[data-qa="builder-field"][data-field-name="works"] [data-qa="preview-label"]').text()).toBe('Works?')
     wrapper.unmount()
   })

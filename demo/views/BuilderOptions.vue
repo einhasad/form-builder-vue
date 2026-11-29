@@ -17,6 +17,17 @@ const disableLabelAttr = ref(false)
 
 const optionValues = ref<NonNullable<BuilderOptions['optionValues']>>('edit')
 
+const yesNoPreset: BuilderOptions['fields'] = [
+  {
+    type: FieldType.RadioGroup,
+    label: 'Yes / No',
+    values: [
+      { label: 'Yes', value: 'yes', selected: true },
+      { label: 'No', value: 'no', selected: false },
+    ],
+  },
+]
+
 const hostNotify = ref(false)
 const hostMessages = ref<string[]>([])
 
@@ -60,6 +71,7 @@ function resolvedOptions(): Partial<BuilderOptions> {
     disableFields: resolvedDisableFields(),
     disabledAttrs: resolvedDisabledAttrs(),
     optionValues: optionValues.value,
+    fields: yesNoPreset,
     confirm: hostConfirm.value ? askHost : undefined,
     notify: hostNotify.value ? hostNotifyCallbacks : undefined,
   }
@@ -73,6 +85,7 @@ function resolvedOptions(): Partial<BuilderOptions> {
     <code>fieldRemoveWarn</code>, <code>disableFields</code>, <code>disabledAttrs</code>,
     <code>optionValues</code> (edit the options of a Select or Radio Group and watch the JSON below),
     <code>confirm</code> (the page answers with its own Yes / No bar instead of <code>window.confirm</code>)
+    <code>fields</code> (the &ldquo;Yes / No&rdquo; preset at the end of the panel)
     and <code>notify</code> (press Clear to see the builder's messages listed under the options).
     Flip a toggle and watch the live instance react.
   </p>

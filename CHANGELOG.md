@@ -13,7 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `BuilderOptions.optionValues: 'edit' | 'hidden' | 'fromLabel'` (default `'edit'`, today's behaviour). `'hidden'` removes the option value input from the edit panel and leaves stored values alone; `'fromLabel'` removes it and derives the value of an option from its label whenever the label is edited (lower case, other characters become `-`, unique within the field).
 - `getData({ pick })` (exposed method, `actions` slot and `useFormBuilder().getData`) returns only the listed attributes of every field, and `BuilderOptions.persistAttrs` applies the same list to the `save` event and the `save()` result, so a host saves only what its backend accepts. `v-model` and `getData()` without arguments are unchanged. The `GetDataOptions` type is exported.
-- Test hooks as data attributes: `data-type` on control items (and preset control items), `data-field-type` and `data-field-name` on builder fields, `data-attr` on edit-panel attribute rows. Existing `data-qa` values are unchanged.
+- Test hooks as data attributes: `data-type` on control items (and preset control items), `data-field-type`, `data-field-name` and `data-field-label` on builder fields, `data-attr` on edit-panel attribute rows. Existing `data-qa` values are unchanged.
+- New entry `@einhasad-vue/form-builder-vue/testing` with `FormBuilderLocator`, a Playwright page object for the builder (add a field or preset, open the edit panel, read and set attributes, label, required, options, mark the correct option, copy, remove, drag to top). `@playwright/test` is an optional peer dependency (>= 1.20) used for types only; the entry has no runtime dependency and does not import Vue.
+- `exports` lists `./package.json`.
 - `BuilderOptions.notify` is implemented (it was accepted but ignored): `warning` receives the `noFieldsToClear` message when Clear is used on an empty stage, `success` the `allFieldsRemoved` message after Clear removed the fields. Each callback is optional; without `notify` the builder stays silent as before. Both texts are new i18n keys.
 
 ### Changed

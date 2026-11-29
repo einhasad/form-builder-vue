@@ -307,15 +307,56 @@ The builder marks its elements with `data-qa` plus data attributes that carry th
 | `[data-qa="control-item"][data-type="text"]` | Control of a field type in the panel; presets from the `fields` option are `control-preset-item` with the same `data-type` |
 | `[data-qa="builder-field"][data-field-type="text"]` | A field on the stage by its type |
 | `[data-qa="builder-field"][data-field-name="full-name"]` | A field on the stage by its name (absent for header and paragraph, which have no name) |
+| `[data-qa="builder-field"][data-field-label="Full name"]` | A field on the stage by its exact label |
 | `[data-qa="edit-attr"][data-attr="label"]` | Row of one attribute in the edit panel; it holds `attr-text`, `attr-checkbox`, `attr-select` or `options-editor` |
 | `[data-qa="field-edit-btn"]`, `[data-qa="field-copy-btn"]`, `[data-qa="field-remove-btn"]` | Action buttons of a field |
 | `[data-qa="option-row"]` | One option in the options editor, with `option-selected`, `option-label`, `option-value`; `add-option` adds a row |
 | `[data-qa="action-save"]`, `[data-qa="action-clear"]` | Default action buttons |
 
+### Playwright helper
+
+`@einhasad-vue/form-builder-vue/testing` exports `FormBuilderLocator`, a page object built on those hooks. It needs `@playwright/test` (an optional peer dependency, any version from 1.20; only its types are imported), has no runtime dependency and does not import Vue, so it never reaches your app bundle.
+
+```ts
+import { test, expect } from '@playwright/test'
+import { FormBuilderLocator } from '@einhasad-vue/form-builder-vue/testing'
+
+test('builds a question', async ({ page }) => {
+  await page.goto('/my-builder-page')
+  const builder = new FormBuilderLocator(page) // or a locator around one builder
+
+  const question = await builder.addField('radio-group')
+  await builder.openEdit(question)
+  await builder.setLabel(question, 'Works?')
+  await builder.setRequired(question, true)
+  await builder.markCorrectOption(question, 1)
+  await builder.copy(question)
+  await builder.dragToTop(builder.fields.last())
+
+  await expect(builder.fieldByLabel('Works?')).toHaveCount(2)
+})
+```
+
+| Member | What it does |
+| --- | --- |
+| `new FormBuilderLocator(scope)` | `scope` is the `page`, or a locator on or around one builder |
+| `controls`, `control(type)`, `preset(label)` | Panel controls; a field type; a preset from the `fields` option by its exact label |
+| `fields`, `field(name)`, `fieldsOfType(type)`, `fieldByLabel(label)` | Fields on the stage |
+| `addField(type)`, `addPreset(label)` | Click the control, wait for the new field and return its locator |
+| `openEdit(field)`, `closeEdit(field)`, `editPanel(field)` | Edit panel of a field; opening and closing do nothing when already in that state |
+| `attribute(field, attr)`, `readAttribute(field, attr)`, `setAttribute(field, attr, value)` | Row of one attribute; read or set it as `string` (text and subtype) or `boolean` (checkboxes) |
+| `setLabel(field, label)`, `setRequired(field, required)` | Shortcuts for the two most used attributes |
+| `options(field)`, `addOption(field)`, `setOptionLabel(field, index, label)` | Option rows of a choice field |
+| `correctOptionMarkers(field)`, `markCorrectOption(field, index)` | The "selected" radios or checkboxes of the options |
+| `copy(field)` | Copy and wait for the new field |
+| `clickRemove(field)`, `remove(field, confirm?)` | Click remove only, or click, run your `confirm` step (for example answering your dialog) and wait until the field is gone |
+| `dragToTop(field)` | Drag the field by its header above the first field |
+| `saveButton`, `clearButton` | The default action buttons |
+
 ## Development
 
 ```bash
-npm run build          # Build library
+npm run build          # Build library and the ./testing entry
 npm run test           # Run tests
 npm run test:coverage  # Run tests with 100% coverage thresholds
 npm run typecheck      # TypeScript type checking
