@@ -1,4 +1,15 @@
 import { test, expect } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+
+function releaseDateOfCurrentVersion(): string {
+  const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }
+  const changelog = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8')
+  const heading = changelog.split('\n').find((line) => line.startsWith(`## [${version}] - `))
+  if (!heading) {
+    throw new Error(`CHANGELOG.md has no release heading for ${version}`)
+  }
+  return heading.slice(`## [${version}] - `.length).trim()
+}
 
 test.describe('demo page', () => {
   test.beforeEach(async ({ page, context }) => {
@@ -168,8 +179,12 @@ test.describe('demo page', () => {
     ).toBeGreaterThan(initialWidth)
   })
 
-  test('footer renders updated date', async ({ page }) => {
-    await expect(page.locator('.page-footer time')).toHaveText(/April 23, 2026/)
+  test('footer renders the release date of the current version from CHANGELOG', async ({ page }) => {
+    const releaseDate = releaseDateOfCurrentVersion()
+    const label = new Date(`${releaseDate}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
+    const time = page.locator('.page-footer time')
+    await expect(time).toHaveAttribute('datetime', releaseDate)
+    await expect(time).toHaveText(label)
   })
 
   test('callouts render the note + tip blocks', async ({ page }) => {
