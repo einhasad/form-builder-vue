@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Behavior:** in the edit panel the "selected" marker of a single-choice field (`radio-group`, `autocomplete`, `select` without `multiple`) is a radio button instead of a checkbox; multi-choice fields keep checkboxes. Clicking the selected radio again clears it, so "no default" stays reachable. Stored data is unchanged. Remove workarounds that rewrite `input.type` of `[data-qa="option-selected"]`; tests that call `uncheck()` on that marker must click it instead.
+- The options editor and the Button style list in the edit panel are labelled groups (`role="group"` + `aria-labelledby`).
+
 ## [0.4.0] - 2026-11-26
 
 ### Added

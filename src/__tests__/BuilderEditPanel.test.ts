@@ -417,9 +417,9 @@ describe('BuilderEditPanel', () => {
     expect(panel.emitted('update:field')).toBeTruthy()
 
     // Change selected of first option (map covers false branch for second option)
-    const selectedCheckboxes = wrapper.findAll('[data-qa="option-selected"]')
-    await selectedCheckboxes[1].setValue(false)
-    expect(panel.emitted('update:field')).toBeTruthy()
+    const selectedRadios = wrapper.findAll('[data-qa="option-selected"]')
+    await selectedRadios[1].trigger('click')
+    expect(lastValues(wrapper)?.map((o) => o.selected)).toEqual([false, false])
   })
 
   function lastUpdates(wrapper: ReturnType<typeof mount>): Partial<FormDataField> {
@@ -488,10 +488,82 @@ describe('BuilderEditPanel', () => {
     }
   })
 
-  it('deselecting the only selected option of a single-choice field leaves none selected', async () => {
+  it('clicking the selected radio of a single-choice field again leaves none selected', async () => {
     const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: threeOptions() })
-    await wrapper.findAll('[data-qa="option-selected"]')[0]?.setValue(false)
+    await wrapper.findAll('[data-qa="option-selected"]')[0]?.trigger('click')
     expect(lastValues(wrapper)?.map((o) => o.selected)).toEqual([false, false, false])
+  })
+
+  it('clicking an unselected radio selects it with a single update', async () => {
+    const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: threeOptions() })
+    await wrapper.findAll('[data-qa="option-selected"]')[1]?.trigger('click')
+    expect(wrapper.findComponent(BuilderEditPanel).emitted('update:field')).toHaveLength(1)
+    expect(lastValues(wrapper)?.map((o) => o.selected)).toEqual([false, true, false])
+  })
+
+  it.each([
+    { type: FieldType.RadioGroup, multiple: undefined },
+    { type: FieldType.Select, multiple: false },
+    { type: FieldType.Autocomplete, multiple: undefined },
+  ])('marks the selected option of single-choice $type with radios sharing one name', ({ type, multiple }) => {
+    const wrapper = createWrapper({ type, label: 'L', name: 'n', access: false, multiple, values: threeOptions() })
+    const markers = wrapper.findAll('[data-qa="option-selected"]')
+    expect(markers.map((marker) => marker.attributes('type'))).toEqual(['radio', 'radio', 'radio'])
+    const names = new Set(markers.map((marker) => marker.attributes('name')))
+    expect(names.size).toBe(1)
+    expect([...names][0]).toBeTruthy()
+    expect(markers.map((marker) => (marker.element as HTMLInputElement).checked)).toEqual([true, false, false])
+    expect(markers.map((marker) => marker.attributes('aria-label'))).toEqual(['selected', 'selected', 'selected'])
+  })
+
+  it.each([
+    { type: FieldType.Select, multiple: true },
+    { type: FieldType.CheckboxGroup, multiple: undefined },
+  ])('marks selected options of multi-choice $type with unnamed checkboxes', ({ type, multiple }) => {
+    const wrapper = createWrapper({ type, label: 'L', name: 'n', access: false, multiple, values: threeOptions() })
+    const markers = wrapper.findAll('[data-qa="option-selected"]')
+    expect(markers.map((marker) => marker.attributes('type'))).toEqual(['checkbox', 'checkbox', 'checkbox'])
+    expect(markers.map((marker) => marker.attributes('name'))).toEqual([undefined, undefined, undefined])
+  })
+
+  it('gives the radios of two fields different names so they do not share one radio group', () => {
+    const field = (label: string): FormDataField =>
+      ({ type: FieldType.RadioGroup, label, name: 'same-name', access: false, values: threeOptions() })
+    const TwoPanels = defineComponent({
+      setup() {
+        provideBuilderRegistry(fullRegistry)
+      },
+      render() {
+        return [
+          h(BuilderEditPanel, { field: field('First'), fieldId: 'a', disabledAttrs: [] }),
+          h(BuilderEditPanel, { field: field('Second'), fieldId: 'b', disabledAttrs: [] }),
+        ]
+      },
+    })
+    const names = new Set(mount(TwoPanels).findAll('[data-qa="option-selected"]').map((marker) => marker.attributes('name')))
+    expect(names.size).toBe(2)
+  })
+
+  it('labels the options editor and the style buttons as groups named by their attribute label', () => {
+    const options = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: threeOptions() })
+    const editor = options.find('[data-qa="options-editor"]')
+    expect(editor.attributes('role')).toBe('group')
+    expect(options.find(`[id="${editor.attributes('aria-labelledby') ?? ''}"]`).text()).toBe('values')
+
+    const button = createWrapper({ type: FieldType.Button, label: 'B', name: 'b', access: false })
+    const styles = button.find('[data-qa="attr-style-buttons"]')
+    expect(styles.attributes('role')).toBe('group')
+    expect(button.find(`[id="${styles.attributes('aria-labelledby') ?? ''}"]`).text()).toBe('style')
+  })
+
+  it('stores the same option shape after marking a radio as it did with a checkbox', async () => {
+    const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: threeOptions() })
+    await wrapper.findAll('[data-qa="option-selected"]')[2]?.setValue(true)
+    expect(lastValues(wrapper)).toEqual([
+      { label: 'Option 1', value: 'option-1', selected: false },
+      { label: 'Option 2', value: 'option-2', selected: false },
+      { label: 'Option 3', value: 'option-3', selected: true },
+    ])
   })
 
   it('gives a new option a unique value after an option was removed', async () => {

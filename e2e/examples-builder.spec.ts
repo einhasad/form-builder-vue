@@ -52,6 +52,37 @@ test.describe('examples · FormBuilder basic', () => {
     await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(2)
   })
 
+  test('single-choice field marks its selected option with radios that can be cleared', async ({ page }) => {
+    await page.locator('[data-qa="control-item"]', { hasText: /Radio Group/ }).first().click()
+    await page.locator('[data-qa="field-edit-btn"]').first().click()
+    const markers = page.locator('[data-qa="edit-panel"] [data-qa="option-selected"]')
+    await expect(markers).toHaveCount(2)
+    await expect(markers.first()).toHaveAttribute('type', 'radio')
+
+    await markers.nth(0).click()
+    await expect(markers.nth(0)).toBeChecked()
+    await markers.nth(1).click()
+    await expect(markers.nth(1)).toBeChecked()
+    await expect(markers.nth(0)).not.toBeChecked()
+    expect(await page.locator('[data-qa="model-json"]').innerText()).toMatch(/"value": "option-1",\s+"selected": false/)
+    expect(await page.locator('[data-qa="model-json"]').innerText()).toMatch(/"value": "option-2",\s+"selected": true/)
+
+    await markers.nth(1).click()
+    await expect(markers.nth(1)).not.toBeChecked()
+    expect(await page.locator('[data-qa="model-json"]').innerText()).not.toContain('"selected": true')
+  })
+
+  test('multi-choice field keeps checkboxes as selected markers', async ({ page }) => {
+    await page.locator('[data-qa="control-item"]', { hasText: /Checkbox Group/ }).first().click()
+    await page.locator('[data-qa="field-edit-btn"]').first().click()
+    const markers = page.locator('[data-qa="edit-panel"] [data-qa="option-selected"]')
+    await expect(markers.first()).toHaveAttribute('type', 'checkbox')
+    await markers.nth(0).check()
+    await markers.nth(1).check()
+    await expect(markers.nth(0)).toBeChecked()
+    await expect(markers.nth(1)).toBeChecked()
+  })
+
   test('save / clear buttons are visible', async ({ page }) => {
     await expect(page.locator('[data-qa="action-save"]')).toBeVisible()
     await expect(page.locator('[data-qa="action-clear"]')).toBeVisible()

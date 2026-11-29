@@ -26,6 +26,7 @@ const registry = useBuilderRegistry()
 const i18n = useBuilderI18n()
 const builderOptions = useBuilderOptions()
 const idPrefix = useId()
+const selectedMarkerName = `${idPrefix}-selected`
 
 const buttonStyles = computed<string[]>(() =>
   builderOptions?.buttonStyles ?? DEFAULT_BUTTON_STYLES,
@@ -64,6 +65,10 @@ function labelFor(attr: string): string | undefined {
   return GROUP_ATTRS.has(attr) ? undefined : inputId(attr)
 }
 
+function groupLabelId(attr: string): string | undefined {
+  return GROUP_ATTRS.has(attr) ? `${idPrefix}-label-${attr}` : undefined
+}
+
 function updateAttr(attr: string, value: unknown): void {
   emit('update:field', { fieldId: props.fieldId, updates: { [attr]: value } })
 }
@@ -91,6 +96,16 @@ function updateOptionSelected(index: number, selected: boolean): void {
     return exclusive ? { label: opt.label, value: opt.value, selected: false } : opt
   })
   updateAttr('values', updated)
+}
+
+function onOptionSelectedChange(index: number, event: Event): void {
+  updateOptionSelected(index, (event.target as HTMLInputElement).checked)
+}
+
+function onOptionSelectedClick(index: number, option: FormValueOption): void {
+  if (isSingleChoice.value && option.selected) {
+    updateOptionSelected(index, false)
+  }
 }
 
 function nextOptionNumber(options: FormValueOption[]): number {
@@ -148,6 +163,7 @@ function getOptions(): FormValueOption[] {
         data-qa="edit-attr"
       >
         <label
+          :id="groupLabelId(attr)"
           :for="labelFor(attr)"
           class="attr-label"
           data-qa="attr-label"
@@ -188,6 +204,8 @@ function getOptions(): FormValueOption[] {
         <template v-else-if="attr === 'style'">
           <div
             class="style-buttons"
+            role="group"
+            :aria-labelledby="groupLabelId(attr)"
             data-qa="attr-style-buttons"
           >
             <button
@@ -208,6 +226,8 @@ function getOptions(): FormValueOption[] {
         <template v-else-if="attr === 'values'">
           <div
             class="options-editor"
+            role="group"
+            :aria-labelledby="groupLabelId(attr)"
             data-qa="options-editor"
           >
             <div
@@ -217,11 +237,13 @@ function getOptions(): FormValueOption[] {
               data-qa="option-row"
             >
               <input
-                type="checkbox"
+                :type="isSingleChoice ? 'radio' : 'checkbox'"
+                :name="isSingleChoice ? selectedMarkerName : undefined"
                 :checked="option.selected"
                 :aria-label="getLabel('selected')"
                 data-qa="option-selected"
-                @change="updateOptionSelected(idx, ($event.target as HTMLInputElement).checked)"
+                @change="onOptionSelectedChange(idx, $event)"
+                @click="onOptionSelectedClick(idx, option)"
               >
               <input
                 type="text"
@@ -331,13 +353,15 @@ function getOptions(): FormValueOption[] {
   color: var(--ink, #111);
 }
 
-.edit-attr input[type="checkbox"] {
+.edit-attr input[type="checkbox"],
+.edit-attr input[type="radio"] {
   width: 18px;
   height: 18px;
   accent-color: var(--fb-control-accent, var(--accent, #ffc833));
 }
 
-.options-editor input[type="checkbox"] {
+.options-editor input[type="checkbox"],
+.options-editor input[type="radio"] {
   accent-color: var(--fb-control-accent, var(--accent, #ffc833));
 }
 
