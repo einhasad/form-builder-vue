@@ -1553,8 +1553,9 @@ onUnmounted(() => {
                 pressing Space on it, clears it, so &ldquo;no default&rdquo; stays reachable with mouse and keyboard.
                 Turning <code>multiple</code> off on a <code>select</code> that has several selected options keeps the
                 last of them. Loaded data is never rewritten: when a single-choice field arrives with several selected
-                options, the edit panel shows the last one as selected and the data stays as stored until the user
-                picks or clears an option, which leaves at most one selected.
+                options, the edit panel marks the one the rendered field shows (the last one for
+                <code>radio-group</code> and <code>select</code>, the first one for <code>autocomplete</code>) and the
+                data stays as stored until the user picks or clears an option, which leaves at most one selected.
               </p>
             </section>
 

@@ -100,8 +100,9 @@ function updateOptionValue(index: number, value: string): void {
   updateAttr('values', updated)
 }
 
-function lastSelectedIndex(options: FormValueOption[]): number {
-  return options.map((opt) => Boolean(opt.selected)).lastIndexOf(true)
+function shownSelectedIndex(options: FormValueOption[]): number {
+  const selected = options.map((opt) => Boolean(opt.selected))
+  return props.field.type === FieldType.Autocomplete ? selected.indexOf(true) : selected.lastIndexOf(true)
 }
 
 function withOnlySelected(options: FormValueOption[], index: number): FormValueOption[] {
@@ -109,7 +110,7 @@ function withOnlySelected(options: FormValueOption[], index: number): FormValueO
 }
 
 function isMarkerChecked(option: FormValueOption, index: number): boolean {
-  return isSingleChoice.value ? index === lastSelectedIndex(getOptions()) : Boolean(option.selected)
+  return isSingleChoice.value ? index === shownSelectedIndex(getOptions()) : Boolean(option.selected)
 }
 
 function updateOptionSelected(index: number, selected: boolean): void {
@@ -121,7 +122,7 @@ function updateBooleanAttr(attr: string, checked: boolean): void {
   const options = getOptions()
   const becomesSingleChoice = attr === 'multiple' && !checked
   if (becomesSingleChoice && options.filter((opt) => opt.selected).length > 1) {
-    const values = withOnlySelected(options, lastSelectedIndex(options))
+    const values = withOnlySelected(options, shownSelectedIndex(options))
     emit('update:field', { fieldId: props.fieldId, updates: { multiple: false, values } })
     return
   }

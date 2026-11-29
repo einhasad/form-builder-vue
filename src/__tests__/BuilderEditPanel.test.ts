@@ -537,6 +537,52 @@ describe('BuilderEditPanel', () => {
     expect(wrapper.findAll('[data-qa="option-selected"]').map((marker) => (marker.element as HTMLInputElement).checked)).toEqual([false, false, true])
   })
 
+  it('shows the last selected option for a single select loaded with several selected options, like the rendered select', () => {
+    const wrapper = createWrapper({ type: FieldType.Select, label: 'L', name: 'n', access: false, values: severalSelected() })
+
+    expect(checkedMarkers(wrapper)).toEqual([false, false, true])
+    expect(wrapper.findComponent(BuilderEditPanel).emitted('update:field')).toBeUndefined()
+  })
+
+  it('shows the first selected option for an autocomplete loaded with several selected options, like the rendered control', () => {
+    const wrapper = createWrapper({ type: FieldType.Autocomplete, label: 'L', name: 'n', access: false, values: severalSelected() })
+
+    expect(checkedMarkers(wrapper)).toEqual([true, false, false])
+    expect(wrapper.findComponent(BuilderEditPanel).emitted('update:field')).toBeUndefined()
+  })
+
+  it('shows the first option stored with a truthy flag for an autocomplete', () => {
+    const wrapper = createWrapper({ type: FieldType.Autocomplete, label: 'L', name: 'n', access: false, values: storedTruthyFlags() })
+
+    expect(checkedMarkers(wrapper)).toEqual([true, false, false])
+  })
+
+  it('clearing the shown radio of an autocomplete loaded with several selected options leaves none selected', async () => {
+    const wrapper = createWrapper({ type: FieldType.Autocomplete, label: 'L', name: 'n', access: false, values: severalSelected() })
+
+    await wrapper.findAll('[data-qa="option-selected"]')[0]?.trigger('click')
+
+    expect(wrapper.findComponent(BuilderEditPanel).emitted('update:field')).toHaveLength(1)
+    expect(lastValues(wrapper)).toEqual([
+      { label: 'Option 1', value: 'option-1', selected: false },
+      { label: 'Option 2', value: 'option-2' },
+      { label: 'Option 3', value: 'option-3', selected: false },
+    ])
+  })
+
+  it('picking the stored but not shown option of such an autocomplete selects only it, with a single update', async () => {
+    const wrapper = createWrapper({ type: FieldType.Autocomplete, label: 'L', name: 'n', access: false, values: severalSelected() })
+
+    await wrapper.findAll('[data-qa="option-selected"]')[2]?.trigger('click')
+
+    expect(wrapper.findComponent(BuilderEditPanel).emitted('update:field')).toHaveLength(1)
+    expect(lastValues(wrapper)).toEqual([
+      { label: 'Option 1', value: 'option-1', selected: false },
+      { label: 'Option 2', value: 'option-2' },
+      { label: 'Option 3', value: 'option-3', selected: true },
+    ])
+  })
+
   it('clearing the shown radio in loaded single-choice data with several selected leaves none selected', async () => {
     const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: severalSelected() })
 

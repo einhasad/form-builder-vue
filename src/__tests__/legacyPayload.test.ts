@@ -137,6 +137,34 @@ describe('options stored with a truthy non-boolean selected flag', () => {
   })
 })
 
+describe('single-choice fields stored with several selected options', () => {
+  const STORED_JSON = '[{"type":"autocomplete","label":"Make","name":"make","values":[{"label":"Audi","value":"audi"},{"label":"BMW","value":"bmw","selected":true},{"label":"Cadillac","value":"cadillac","selected":true}]}]'
+
+  async function openStoredField(): Promise<ReturnType<typeof mount>> {
+    const wrapper = mount(FormBuilder, { props: { modelValue: JSON.parse(STORED_JSON) as FormDataField[] }, attachTo: document.body })
+    builderApi(wrapper).toggleFieldEdit(builderApi(wrapper).getFieldIds()[0] ?? null)
+    await flushPromises()
+    return wrapper
+  }
+
+  function markedOptionLabels(wrapper: ReturnType<typeof mount>): string[] {
+    return wrapper.findAll('[data-qa="edit-panel"] [data-qa="option-row"]')
+      .filter((row) => row.find<HTMLInputElement>('[data-qa="option-selected"]').element.checked)
+      .map((row) => row.find<HTMLInputElement>('[data-qa="option-label"]').element.value)
+  }
+
+  it('marks in the edit panel the option the autocomplete preview shows, and keeps the stored data byte-identical', async () => {
+    const wrapper = await openStoredField()
+
+    const previewText = wrapper.find<HTMLInputElement>('[data-qa="field-preview"] [data-qa="autocomplete-input"]').element.value
+    expect(previewText).toBe('BMW')
+    expect(markedOptionLabels(wrapper)).toEqual([previewText])
+    expect(JSON.stringify(builderApi(wrapper).getData())).toBe(STORED_JSON)
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    wrapper.unmount()
+  })
+})
+
 describe('options without a selected key', () => {
   const question: FormDataField = {
     type: 'radio-group',
