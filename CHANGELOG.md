@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `BuilderOptions.optionValues: 'edit' | 'hidden' | 'fromLabel'` (default `'edit'`, today's behaviour). `'hidden'` removes the option value input from the edit panel and leaves stored values alone; `'fromLabel'` removes it and derives the value of an option from its label whenever the label is edited (lower case, other characters become `-`, unique within the field).
 - `getData({ pick })` (exposed method, `actions` slot and `useFormBuilder().getData`) returns only the listed attributes of every field, and `BuilderOptions.persistAttrs` applies the same list to the `save` event and the `save()` result, so a host saves only what its backend accepts. `v-model` and `getData()` without arguments are unchanged. The `GetDataOptions` type is exported.
+- Test hooks as data attributes: `data-type` on control items (and preset control items), `data-field-type` and `data-field-name` on builder fields, `data-attr` on edit-panel attribute rows. Existing `data-qa` values are unchanged.
 - `BuilderOptions.notify` is implemented (it was accepted but ignored): `warning` receives the `noFieldsToClear` message when Clear is used on an empty stage, `success` the `allFieldsRemoved` message after Clear removed the fields. Each callback is optional; without `notify` the builder stays silent as before. Both texts are new i18n keys.
 
 ### Changed

@@ -55,7 +55,7 @@ test.describe('demo page', () => {
       'FormBuilder', 'Field types', 'BuilderOptions', 'Events', 'Exposed methods',
       'FormRenderer', 'Disabled state', 'RendererOptions', 'v-model shape',
       'useFormBuilder', 'useFieldRegistry', 'useDragDrop', 'useI18n',
-      'FormDataField', 'UserDataMap', 'FieldType enum', 'Changelog',
+      'FormDataField', 'UserDataMap', 'FieldType enum', 'Testing', 'Changelog',
     ]
     for (const s of sections) {
       await expect(page.locator('.sidebar-link', { hasText: new RegExp(`^${s}$`) })).toBeVisible()

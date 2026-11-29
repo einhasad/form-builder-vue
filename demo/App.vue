@@ -458,6 +458,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { label: 'FormDataField', target: '#form-data-field' },
       { label: 'UserDataMap', target: '#user-data-map' },
       { label: 'FieldType enum', target: '#fieldtype-enum' },
+      { label: 'Testing', target: '#testing' },
       { label: 'Changelog', target: '#/changelog' },
     ],
   },
@@ -709,6 +710,16 @@ const THEME_ROWS = [
   ['--line, --line-2', 'Subtle / medium borders', '#e8e4db, #d3cec1'],
 ]
 
+const TEST_HOOK_ROWS = [
+  ['[data-qa="control-item"][data-type="text"]', 'Control of a field type in the panel; presets from the fields option are control-preset-item with the same data-type.'],
+  ['[data-qa="builder-field"][data-field-type="text"]', 'A field on the stage by its type.'],
+  ['[data-qa="builder-field"][data-field-name="full-name"]', 'A field on the stage by its name (absent for header and paragraph, which have no name).'],
+  ['[data-qa="edit-attr"][data-attr="label"]', 'Row of one attribute in the edit panel; it holds attr-text, attr-checkbox, attr-select or options-editor.'],
+  ['[data-qa="field-edit-btn"], [data-qa="field-copy-btn"], [data-qa="field-remove-btn"]', 'Action buttons of a field.'],
+  ['[data-qa="option-row"]', 'One option in the options editor, with option-selected, option-label, option-value; add-option adds a row.'],
+  ['[data-qa="action-save"], [data-qa="action-clear"]', 'Default action buttons.'],
+]
+
 const VALIDATION_MESSAGE_ROWS = [
   ['validationRequired', '{label} is required'],
   ['validationMaxlength', '{label} must be at most {maxlength} characters'],
@@ -817,6 +828,7 @@ const searchItems: SearchItem[] = [
   ...rowsToSearchItems(RENDERER_METHODS_ROWS, 'FormRenderer methods', '#renderer-api'),
   ...rowsToSearchItems(RENDERER_OPTIONS_ROWS, 'RendererOptions', '#renderer-options'),
   ...rowsToSearchItems(THEME_ROWS, 'Theming', '#theming'),
+  ...rowsToSearchItems(TEST_HOOK_ROWS, 'Testing', '#testing'),
   ...rowsToSearchItems(VALIDATION_MESSAGE_ROWS, 'Validation messages', '#validation-messages'),
   { label: 'npm install', section: 'Installation', target: '#installation', content: 'install npm peer dependency vue 3.5' },
   { label: 'style.css', section: 'Quickstart', target: '#quickstart', content: 'css import stylesheet styles' },
@@ -1605,6 +1617,26 @@ onUnmounted(() => {
                       <td><code class="prop-name">{{ r[0] }}</code></td>
                       <td class="td-desc">{{ r[1] }}</td>
                       <td><code>{{ r[2] }}</code></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- ════ Testing ════ -->
+            <section class="section" id="testing">
+              <h2 class="section-title">Testing<a class="heading-anchor" href="#testing" aria-label="Link to Testing" @click="onSidebarClick({ label: 'testing', target: '#testing' }, $event)">#</a></h2>
+              <p>
+                The builder marks its elements with <code>data-qa</code> plus data attributes that carry the field type,
+                the field name and the attribute name, so tests do not depend on visible, translatable text.
+              </p>
+              <div class="api-table-wrap">
+                <table class="api-table" data-qa="test-hooks-table">
+                  <thead><tr><th>Selector</th><th>Element</th></tr></thead>
+                  <tbody>
+                    <tr v-for="(r, i) in TEST_HOOK_ROWS" :key="i">
+                      <td><code class="prop-name">{{ r[0] }}</code></td>
+                      <td class="td-desc">{{ r[1] }}</td>
                     </tr>
                   </tbody>
                 </table>

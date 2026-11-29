@@ -175,6 +175,7 @@ function getOptions(): FormValueOption[] {
         :key="attr"
         class="edit-attr"
         data-qa="edit-attr"
+        :data-attr="attr"
       >
         <label
           :id="groupLabelId(attr)"

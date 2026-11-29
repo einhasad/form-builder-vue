@@ -298,6 +298,20 @@ individual selectors. Key variables:
 | `--ink`, `--ink-2`, `--ink-3` | Primary / secondary / muted text | `#111`, `#3a3a3a`, `#6e6a63` |
 | `--line`, `--line-2` | Subtle / medium borders | `#e8e4db`, `#d3cec1` |
 
+## Testing
+
+The builder marks its elements with `data-qa` plus data attributes that carry the field type, the field name and the attribute name, so tests do not depend on visible, translatable text:
+
+| Selector | Element |
+| --- | --- |
+| `[data-qa="control-item"][data-type="text"]` | Control of a field type in the panel; presets from the `fields` option are `control-preset-item` with the same `data-type` |
+| `[data-qa="builder-field"][data-field-type="text"]` | A field on the stage by its type |
+| `[data-qa="builder-field"][data-field-name="full-name"]` | A field on the stage by its name (absent for header and paragraph, which have no name) |
+| `[data-qa="edit-attr"][data-attr="label"]` | Row of one attribute in the edit panel; it holds `attr-text`, `attr-checkbox`, `attr-select` or `options-editor` |
+| `[data-qa="field-edit-btn"]`, `[data-qa="field-copy-btn"]`, `[data-qa="field-remove-btn"]` | Action buttons of a field |
+| `[data-qa="option-row"]` | One option in the options editor, with `option-selected`, `option-label`, `option-value`; `add-option` adds a row |
+| `[data-qa="action-save"]`, `[data-qa="action-clear"]` | Default action buttons |
+
 ## Development
 
 ```bash

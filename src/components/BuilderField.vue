@@ -118,6 +118,8 @@ function onUpdateField(payload: { fieldId: string; updates: Partial<FormDataFiel
     :class="{ selected: props.isSelected }"
     :draggable="!props.isEditing"
     data-qa="builder-field"
+    :data-field-type="props.field.type"
+    :data-field-name="props.field.name"
     @dragstart="onDragStart"
     @dragend="onDragEnd"
   >

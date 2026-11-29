@@ -21,7 +21,7 @@ test.describe('examples · FormBuilder basic', () => {
     await expect(page.locator('[data-qa="stage-empty"]')).toBeVisible()
 
     // Click the text control
-    await page.locator('[data-qa="control-item"]', { hasText: /Text Field/ }).first().click()
+    await page.locator('[data-qa="control-item"][data-type="text"]').click()
     await expect(page.locator('[data-qa="field-count"]')).toHaveText('Fields: 1')
     await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(1)
 
@@ -32,7 +32,7 @@ test.describe('examples · FormBuilder basic', () => {
   })
 
   test('remove button deletes a field', async ({ page }) => {
-    await page.locator('[data-qa="control-item"]', { hasText: /Text Field/ }).first().click()
+    await page.locator('[data-qa="control-item"][data-type="text"]').click()
     await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(1)
     await page.locator('[data-qa="field-remove-btn"]').first().click()
     await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(0)
@@ -40,20 +40,33 @@ test.describe('examples · FormBuilder basic', () => {
   })
 
   test('edit toggle opens the edit panel', async ({ page }) => {
-    await page.locator('[data-qa="control-item"]', { hasText: /Text Field/ }).first().click()
+    await page.locator('[data-qa="control-item"][data-type="text"]').click()
     await page.locator('[data-qa="field-edit-btn"]').first().click()
     await expect(page.locator('[data-qa="field-edit-btn"]').first()).toHaveClass(/field-edit-active/)
   })
 
+  test('fields and edit rows carry their type, name and attribute as data attributes', async ({ page }) => {
+    await page.locator('[data-qa="control-item"][data-type="number"]').click()
+    const field = page.locator('[data-qa="builder-field"][data-field-type="number"]')
+    await expect(field).toHaveCount(1)
+    await expect(field).toHaveAttribute('data-field-name', /^number-\d+-0$/)
+
+    await field.locator('[data-qa="field-edit-btn"]').click()
+    await field.locator('[data-qa="edit-attr"][data-attr="label"] [data-qa="attr-text"]').fill('Fuel')
+    await expect(field.locator('[data-qa="preview-label"]')).toHaveText('Fuel')
+    await field.locator('[data-qa="edit-attr"][data-attr="required"] [data-qa="attr-checkbox"]').check()
+    await expect(field.locator('[data-qa="preview-required"]')).toBeVisible()
+  })
+
   test('copy action duplicates a field', async ({ page }) => {
-    await page.locator('[data-qa="control-item"]', { hasText: /Text Field/ }).first().click()
+    await page.locator('[data-qa="control-item"][data-type="text"]').click()
     await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(1)
     await page.locator('[data-qa="field-copy-btn"]').first().click()
     await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(2)
   })
 
   test('single-choice field marks its selected option with radios that can be cleared', async ({ page }) => {
-    await page.locator('[data-qa="control-item"]', { hasText: /Radio Group/ }).first().click()
+    await page.locator('[data-qa="control-item"][data-type="radio-group"]').click()
     await page.locator('[data-qa="field-edit-btn"]').first().click()
     const markers = page.locator('[data-qa="edit-panel"] [data-qa="option-selected"]')
     await expect(markers).toHaveCount(2)
@@ -73,7 +86,7 @@ test.describe('examples · FormBuilder basic', () => {
   })
 
   test('multi-choice field keeps checkboxes as selected markers', async ({ page }) => {
-    await page.locator('[data-qa="control-item"]', { hasText: /Checkbox Group/ }).first().click()
+    await page.locator('[data-qa="control-item"][data-type="checkbox-group"]').click()
     await page.locator('[data-qa="field-edit-btn"]').first().click()
     const markers = page.locator('[data-qa="edit-panel"] [data-qa="option-selected"]')
     await expect(markers.first()).toHaveAttribute('type', 'checkbox')
@@ -89,8 +102,8 @@ test.describe('examples · FormBuilder basic', () => {
   })
 
   test('clear removes every field', async ({ page }) => {
-    for (const type of ['Text Field', 'Number', 'Select']) {
-      await page.locator('[data-qa="control-item"]', { hasText: new RegExp(type) }).first().click()
+    for (const type of ['text', 'number', 'select']) {
+      await page.locator(`[data-qa="control-item"][data-type="${type}"]`).click()
     }
     await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(3)
     await page.locator('[data-qa="action-clear"]').click()
@@ -136,18 +149,17 @@ test.describe('examples · FormBuilder options', () => {
   })
 
   test('disabledAttrs hides the "label" input in the edit panel', async ({ page }) => {
-    await page.locator('[data-qa="control-item"]', { hasText: /Text Field/ }).first().click()
+    await page.locator('[data-qa="control-item"][data-type="text"]').click()
     await page.locator('[data-qa="field-edit-btn"]').first().click()
     const editPanel = page.locator('[data-qa="edit-panel"]')
     await expect(editPanel).toBeVisible()
-    const beforeLabel = await editPanel.locator('[data-qa="attr-label"]', { hasText: /^Label$/ }).count()
-    expect(beforeLabel).toBeGreaterThan(0)
+    await expect(editPanel.locator('[data-qa="edit-attr"][data-attr="label"]')).toHaveCount(1)
 
     await page.locator('[data-qa="field-edit-btn"]').first().click()
     await page.locator('[data-qa="opt-disableLabel"]').check()
     await page.locator('[data-qa="field-edit-btn"]').first().click()
-    const afterLabel = await page.locator('[data-qa="edit-panel"] [data-qa="attr-label"]', { hasText: /^Label$/ }).count()
-    expect(afterLabel).toBe(0)
+    await expect(page.locator('[data-qa="edit-panel"]')).toBeVisible()
+    await expect(page.locator('[data-qa="edit-panel"] [data-qa="edit-attr"][data-attr="label"]')).toHaveCount(0)
   })
 })
 
@@ -155,7 +167,7 @@ test.describe('examples · FormBuilder confirm option', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('#/examples/builder-options')
     await page.locator('[data-qa="opt-confirm"]').check()
-    await page.locator('[data-qa="control-item"]', { hasText: /Text Field/ }).first().click()
+    await page.locator('[data-qa="control-item"][data-type="text"]').click()
     await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(1)
   })
 
@@ -186,7 +198,7 @@ test.describe('examples · FormBuilder confirm option', () => {
 test.describe('examples · FormBuilder optionValues option', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('#/examples/builder-options')
-    await page.locator('[data-qa="control-item"]', { hasText: /Radio Group/ }).first().click()
+    await page.locator('[data-qa="control-item"][data-type="radio-group"]').click()
     await page.locator('[data-qa="field-edit-btn"]').first().click()
   })
 
@@ -218,7 +230,7 @@ test.describe('examples · FormBuilder notify option', () => {
     await page.locator('[data-qa="action-clear"]').click()
     await expect(page.locator('[data-qa="host-message"]')).toHaveText(['warning: There are no fields to clear'])
 
-    await page.locator('[data-qa="control-item"]', { hasText: /Text Field/ }).first().click()
+    await page.locator('[data-qa="control-item"][data-type="text"]').click()
     await page.locator('[data-qa="action-clear"]').click()
     await expect(page.locator('[data-qa="host-message"]')).toHaveText([
       'warning: There are no fields to clear',
@@ -238,19 +250,19 @@ test.describe('examples · FormBuilder events', () => {
   })
 
   test('field-added, field-updated and update:modelValue fire on add', async ({ page }) => {
-    await page.locator('[data-qa="control-item"]', { hasText: /Text Field/ }).first().click()
+    await page.locator('[data-qa="control-item"][data-type="text"]').click()
     await expect(page.locator('[data-qa="log-field-added"]').first()).toBeVisible()
     await expect(page.locator('[data-qa="log-update:modelValue"]').first()).toBeVisible()
   })
 
   test('field-removed fires on remove', async ({ page }) => {
-    await page.locator('[data-qa="control-item"]', { hasText: /Text Field/ }).first().click()
+    await page.locator('[data-qa="control-item"][data-type="text"]').click()
     await page.locator('[data-qa="field-remove-btn"]').first().click()
     await expect(page.locator('[data-qa="log-field-removed"]').first()).toBeVisible()
   })
 
   test('field-selected fires on edit toggle', async ({ page }) => {
-    await page.locator('[data-qa="control-item"]', { hasText: /Text Field/ }).first().click()
+    await page.locator('[data-qa="control-item"][data-type="text"]').click()
     await page.locator('[data-qa="field-edit-btn"]').first().click()
     await expect(page.locator('[data-qa="log-field-selected"]').first()).toBeVisible()
   })
