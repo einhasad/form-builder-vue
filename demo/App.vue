@@ -21,7 +21,9 @@ import changelogRaw from '../CHANGELOG.md?raw'
 const logomarkUrl = `${import.meta.env.BASE_URL}logomark.svg`
 
 declare const __APP_VERSION__: string
+declare const __PLAYWRIGHT_PEER_RANGE__: string
 const appVersion = __APP_VERSION__
+const playwrightPeerRange = __PLAYWRIGHT_PEER_RANGE__
 const appVersionShort = `v${appVersion.split('.').slice(0, 2).join('.')}`
 const docsHref = import.meta.env.BASE_URL
 const GITHUB_URL = 'https://github.com/einhasad/form-builder-vue'
@@ -1690,8 +1692,14 @@ onUnmounted(() => {
               <h3 id="testing-helper" class="section-subtitle">Playwright helper</h3>
               <p>
                 <code>@einhasad-vue/form-builder-vue/testing</code> exports <code>FormBuilderLocator</code>, a page object
-                built on those hooks. It needs <code>@playwright/test</code> (an optional peer dependency, any version
-                from 1.20; only its types are imported), has no runtime dependency and does not import Vue.
+                built on those hooks. It needs <code>@playwright/test</code> (an optional peer dependency,
+                <code data-qa="playwright-peer-range">{{ playwrightPeerRange }}</code>; only its types are imported),
+                has no runtime dependency and does not import Vue.
+              </p>
+              <p>
+                The entry is resolved through the package <code>exports</code> map, so a TypeScript test project needs
+                <code>moduleResolution</code> set to <code>bundler</code>, <code>node16</code> or
+                <code>nodenext</code>; the classic <code>node</code> (<code>node10</code>) resolution does not find it.
               </p>
               <div class="codeblock">
                 <div class="codeblock-body">

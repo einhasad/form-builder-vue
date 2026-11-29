@@ -3,7 +3,10 @@ import vue from '@vitejs/plugin-vue'
 import { resolve } from 'node:path'
 import { readFileSync } from 'node:fs'
 
-const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8')) as { version: string }
+const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8')) as {
+  version: string
+  peerDependencies: Record<string, string>
+}
 
 /**
  * Dedicated config for the public demo site (GitHub Pages).
@@ -17,6 +20,7 @@ export default defineConfig(() => ({
   base: process.env['VITE_DEMO_BASE'] ?? '/',
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
+    __PLAYWRIGHT_PEER_RANGE__: JSON.stringify(pkg.peerDependencies['@playwright/test']),
   },
   resolve: {
     alias: {

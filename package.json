@@ -73,7 +73,7 @@
     "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
-    "@playwright/test": ">=1.20.0",
+    "@playwright/test": ">=1.23.0",
     "vue": "^3.5.0"
   },
   "peerDependenciesMeta": {

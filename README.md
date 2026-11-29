@@ -318,7 +318,9 @@ The builder marks its elements with `data-qa` plus data attributes that carry th
 
 ### Playwright helper
 
-`@einhasad-vue/form-builder-vue/testing` exports `FormBuilderLocator`, a page object built on those hooks. It needs `@playwright/test` (an optional peer dependency, any version from 1.20; only its types are imported), has no runtime dependency and does not import Vue, so it never reaches your app bundle.
+`@einhasad-vue/form-builder-vue/testing` exports `FormBuilderLocator`, a page object built on those hooks. It needs `@playwright/test` (an optional peer dependency, its supported range is the `peerDependencies` entry of this package; only its types are imported), has no runtime dependency and does not import Vue, so it never reaches your app bundle.
+
+The entry is resolved through the package `exports` map, so a TypeScript test project needs `moduleResolution` set to `bundler`, `node16` or `nodenext`; the classic `node` (`node10`) resolution does not find `@einhasad-vue/form-builder-vue/testing`.
 
 ```ts
 import { test, expect } from '@playwright/test'

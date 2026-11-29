@@ -179,6 +179,12 @@ test.describe('demo page', () => {
     ).toBeGreaterThan(initialWidth)
   })
 
+  test('Testing section shows the Playwright peer range from package.json', async ({ page }) => {
+    const { peerDependencies } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { peerDependencies: Record<string, string> }
+
+    await expect(page.locator('[data-qa="playwright-peer-range"]')).toHaveText(peerDependencies['@playwright/test'] ?? '')
+  })
+
   test('footer renders the release date of the current version from CHANGELOG', async ({ page }) => {
     const releaseDate = releaseDateOfCurrentVersion()
     const label = new Date(`${releaseDate}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
