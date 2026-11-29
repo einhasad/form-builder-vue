@@ -100,15 +100,32 @@ function updateOptionValue(index: number, value: string): void {
   updateAttr('values', updated)
 }
 
+function lastSelectedIndex(options: FormValueOption[]): number {
+  return options.map((opt) => opt.selected === true).lastIndexOf(true)
+}
+
+function withOnlySelected(options: FormValueOption[], index: number): FormValueOption[] {
+  return options.map((opt, i) => (opt.selected && i !== index ? { ...opt, selected: false } : opt))
+}
+
+function isMarkerChecked(option: FormValueOption, index: number): boolean {
+  return isSingleChoice.value ? index === lastSelectedIndex(getOptions()) : option.selected === true
+}
+
 function updateOptionSelected(index: number, selected: boolean): void {
-  const exclusive = selected && isSingleChoice.value
-  const updated = getOptions().map((opt, i) => {
-    if (i === index) {
-      return { ...opt, selected }
-    }
-    return exclusive && opt.selected ? { ...opt, selected: false } : opt
-  })
-  updateAttr('values', updated)
+  const options = isSingleChoice.value ? withOnlySelected(getOptions(), index) : getOptions()
+  updateAttr('values', options.map((opt, i) => (i === index ? { ...opt, selected } : opt)))
+}
+
+function updateBooleanAttr(attr: string, checked: boolean): void {
+  const options = getOptions()
+  const becomesSingleChoice = attr === 'multiple' && !checked
+  if (becomesSingleChoice && options.filter((opt) => opt.selected).length > 1) {
+    const values = withOnlySelected(options, lastSelectedIndex(options))
+    emit('update:field', { fieldId: props.fieldId, updates: { multiple: false, values } })
+    return
+  }
+  updateAttr(attr, checked)
 }
 
 function onOptionSelectedChange(index: number, event: Event): void {
@@ -116,7 +133,7 @@ function onOptionSelectedChange(index: number, event: Event): void {
 }
 
 function onOptionSelectedClick(index: number, option: FormValueOption): void {
-  if (isSingleChoice.value && option.selected === true) {
+  if (isSingleChoice.value && isMarkerChecked(option, index)) {
     updateOptionSelected(index, false)
   }
 }
@@ -124,7 +141,7 @@ function onOptionSelectedClick(index: number, option: FormValueOption): void {
 let spaceClearedSelection = false
 
 function onOptionSelectedSpaceDown(index: number, option: FormValueOption, event: KeyboardEvent): void {
-  if (isSingleChoice.value && option.selected === true) {
+  if (isSingleChoice.value && isMarkerChecked(option, index)) {
     event.preventDefault()
     spaceClearedSelection = true
     updateOptionSelected(index, false)
@@ -214,7 +231,7 @@ function getOptions(): FormValueOption[] {
             type="checkbox"
             :checked="Boolean(props.field[attr as keyof FormDataField])"
             data-qa="attr-checkbox"
-            @change="updateAttr(attr, ($event.target as HTMLInputElement).checked)"
+            @change="updateBooleanAttr(attr, ($event.target as HTMLInputElement).checked)"
           >
         </template>
 
@@ -275,7 +292,7 @@ function getOptions(): FormValueOption[] {
               <input
                 :type="isSingleChoice ? 'radio' : 'checkbox'"
                 :name="isSingleChoice ? selectedMarkerName : undefined"
-                :checked="option.selected"
+                :checked="isMarkerChecked(option, idx)"
                 :aria-label="getLabel('selected')"
                 data-qa="option-selected"
                 @change="onOptionSelectedChange(idx, $event)"

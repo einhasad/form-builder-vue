@@ -1549,6 +1549,10 @@ onUnmounted(() => {
                 fields (<code>radio-group</code>, <code>autocomplete</code>, <code>select</code> without
                 <code>multiple</code>) and a checkbox for multi-choice fields. Clicking the selected radio again, or
                 pressing Space on it, clears it, so &ldquo;no default&rdquo; stays reachable with mouse and keyboard.
+                Turning <code>multiple</code> off on a <code>select</code> that has several selected options keeps the
+                last of them. Loaded data is never rewritten: when a single-choice field arrives with several selected
+                options, the edit panel shows the last one as selected and the data stays as stored until the user
+                picks or clears an option, which leaves at most one selected.
               </p>
             </section>
 

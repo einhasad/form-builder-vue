@@ -488,6 +488,88 @@ describe('BuilderEditPanel', () => {
     }
   })
 
+  const severalSelected = (): NonNullable<FormDataField['values']> => [
+    { label: 'Option 1', value: 'option-1', selected: true },
+    { label: 'Option 2', value: 'option-2' },
+    { label: 'Option 3', value: 'option-3', selected: true },
+  ]
+
+  function multipleCheckbox(wrapper: ReturnType<typeof mount>): ReturnType<ReturnType<typeof mount>['find']> {
+    return wrapper.find('[data-attr="multiple"] [data-qa="attr-checkbox"]')
+  }
+
+  it('switching a select from multiple to single keeps only the last selected option, in the same update', async () => {
+    const wrapper = createWrapper({ type: FieldType.Select, label: 'L', name: 'n', access: false, multiple: true, values: severalSelected() })
+
+    await multipleCheckbox(wrapper).setValue(false)
+
+    expect(wrapper.findComponent(BuilderEditPanel).emitted('update:field')).toHaveLength(1)
+    expect(lastUpdates(wrapper)).toEqual({
+      multiple: false,
+      values: [
+        { label: 'Option 1', value: 'option-1', selected: false },
+        { label: 'Option 2', value: 'option-2' },
+        { label: 'Option 3', value: 'option-3', selected: true },
+      ],
+    })
+  })
+
+  it('switching a select from multiple to single leaves the options alone when at most one is selected', async () => {
+    const wrapper = createWrapper({ type: FieldType.Select, label: 'L', name: 'n', access: false, multiple: true, values: threeOptions() })
+
+    await multipleCheckbox(wrapper).setValue(false)
+
+    expect(lastUpdates(wrapper)).toEqual({ multiple: false })
+  })
+
+  it('switching a select from single to multiple leaves the options alone', async () => {
+    const wrapper = createWrapper({ type: FieldType.Select, label: 'L', name: 'n', access: false, multiple: false, values: severalSelected() })
+
+    await multipleCheckbox(wrapper).setValue(true)
+
+    expect(lastUpdates(wrapper)).toEqual({ multiple: true })
+  })
+
+  it('does not rewrite loaded single-choice data that has several selected options and shows the last one', () => {
+    const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: severalSelected() })
+
+    expect(wrapper.findComponent(BuilderEditPanel).emitted('update:field')).toBeUndefined()
+    expect(wrapper.findAll('[data-qa="option-selected"]').map((marker) => (marker.element as HTMLInputElement).checked)).toEqual([false, false, true])
+  })
+
+  it('clearing the shown radio in loaded single-choice data with several selected leaves none selected', async () => {
+    const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: severalSelected() })
+
+    await wrapper.findAll('[data-qa="option-selected"]')[2]?.trigger('click')
+
+    expect(lastValues(wrapper)).toEqual([
+      { label: 'Option 1', value: 'option-1', selected: false },
+      { label: 'Option 2', value: 'option-2' },
+      { label: 'Option 3', value: 'option-3', selected: false },
+    ])
+  })
+
+  it('picking a stored but not shown option in loaded single-choice data selects it with a single update', async () => {
+    const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: severalSelected() })
+
+    await wrapper.findAll('[data-qa="option-selected"]')[0]?.trigger('click')
+
+    expect(wrapper.findComponent(BuilderEditPanel).emitted('update:field')).toHaveLength(1)
+    expect(lastValues(wrapper)?.map((o) => o.selected)).toEqual([true, undefined, false])
+  })
+
+  it('picking an option in loaded single-choice data with several selected leaves only that one', async () => {
+    const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: severalSelected() })
+
+    await wrapper.findAll('[data-qa="option-selected"]')[1]?.setValue(true)
+
+    expect(lastValues(wrapper)).toEqual([
+      { label: 'Option 1', value: 'option-1', selected: false },
+      { label: 'Option 2', value: 'option-2', selected: true },
+      { label: 'Option 3', value: 'option-3', selected: false },
+    ])
+  })
+
   it('clicking the selected radio of a single-choice field again leaves none selected', async () => {
     const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: threeOptions() })
     await wrapper.findAll('[data-qa="option-selected"]')[0]?.trigger('click')

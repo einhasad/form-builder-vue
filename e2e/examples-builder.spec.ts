@@ -108,6 +108,27 @@ test.describe('examples · FormBuilder basic', () => {
     expect(await modelJson.innerText()).not.toContain('"selected": true')
   })
 
+  test('switching a select from multiple to single keeps one selected option', async ({ page }) => {
+    await page.locator('[data-qa="control-item"][data-type="select"]').click()
+    await page.locator('[data-qa="field-edit-btn"]').first().click()
+    const multiple = page.locator('[data-qa="edit-attr"][data-attr="multiple"] [data-qa="attr-checkbox"]')
+    const markers = page.locator('[data-qa="edit-panel"] [data-qa="option-selected"]')
+    const modelJson = page.locator('[data-qa="model-json"]')
+    await multiple.check()
+    await expect(markers.first()).toHaveAttribute('type', 'checkbox')
+    await markers.nth(0).check()
+    await markers.nth(1).check()
+    expect((await modelJson.innerText()).match(/"selected": true/g)).toHaveLength(2)
+
+    await multiple.uncheck()
+
+    await expect(markers.first()).toHaveAttribute('type', 'radio')
+    await expect(markers.nth(0)).not.toBeChecked()
+    await expect(markers.nth(1)).toBeChecked()
+    expect((await modelJson.innerText()).match(/"selected": true/g)).toHaveLength(1)
+    expect(await modelJson.innerText()).toMatch(/"value": "option-2",\s+"selected": true/)
+  })
+
   test('multi-choice field keeps checkboxes as selected markers', async ({ page }) => {
     await page.locator('[data-qa="control-item"][data-type="checkbox-group"]').click()
     await page.locator('[data-qa="field-edit-btn"]').first().click()
