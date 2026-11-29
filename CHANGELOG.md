@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `BuilderOptions.confirm` — `(request: ConfirmRequest) => boolean | Promise<boolean>`. When set, removing a field (`{ action: 'remove', field }`) and Clear (`{ action: 'clear' }`, only when the stage has fields) wait for the host's answer, and `fieldRemoveWarn` / `window.confirm` are not used. Without it nothing changes: `fieldRemoveWarn` asks with `window.confirm`, Clear does not ask. `removeField()` and `clearFields()` never ask. The `ConfirmRequest` type is exported; the `clear` function of the `actions` slot now returns a promise.
+
 ### Changed
 
 - **Behavior:** in the edit panel the "selected" marker of a single-choice field (`radio-group`, `autocomplete`, `select` without `multiple`) is a radio button instead of a checkbox; multi-choice fields keep checkboxes. Clicking the selected radio again clears it, so "no default" stays reachable. Stored data is unchanged. Remove workarounds that rewrite `input.type` of `[data-qa="option-selected"]`; tests that call `uncheck()` on that marker must click it instead.

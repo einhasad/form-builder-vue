@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { FormBuilder, FieldType } from '../../src'
-import type { FormDataField, BuilderOptions } from '../../src'
+import type { FormDataField, BuilderOptions, ConfirmRequest } from '../../src'
 
 const formData = ref<FormDataField[]>([])
 
@@ -14,6 +14,21 @@ const hideHidden = ref(true)
 const hideButton = ref(false)
 
 const disableLabelAttr = ref(false)
+
+const hostConfirm = ref(false)
+const hostQuestion = ref<{ text: string; answer: (confirmed: boolean) => void } | null>(null)
+
+function askHost(request: ConfirmRequest): Promise<boolean> {
+  return new Promise((resolve) => {
+    hostQuestion.value = {
+      text: request.action === 'remove' ? `Remove "${request.field?.label ?? ''}"?` : 'Clear all fields?',
+      answer: (confirmed) => {
+        hostQuestion.value = null
+        resolve(confirmed)
+      },
+    }
+  })
+}
 
 function resolvedDisableFields(): FieldType[] {
   const out: FieldType[] = []
@@ -34,6 +49,7 @@ function resolvedOptions(): Partial<BuilderOptions> {
     fieldRemoveWarn: fieldRemoveWarn.value,
     disableFields: resolvedDisableFields(),
     disabledAttrs: resolvedDisabledAttrs(),
+    confirm: hostConfirm.value ? askHost : undefined,
   }
 }
 </script>
@@ -42,7 +58,8 @@ function resolvedOptions(): Partial<BuilderOptions> {
   <p class="demo-lead">
     A selection of <code>BuilderOptions</code> is wired up below:
     <code>controlPosition</code>, <code>showActionButtons</code>, <code>editOnAdd</code>,
-    <code>fieldRemoveWarn</code>, <code>disableFields</code> and <code>disabledAttrs</code>.
+    <code>fieldRemoveWarn</code>, <code>disableFields</code>, <code>disabledAttrs</code> and
+    <code>confirm</code> (the page answers with its own Yes / No bar instead of <code>window.confirm</code>).
     Flip a toggle and watch the live instance react.
   </p>
 
@@ -91,6 +108,11 @@ function resolvedOptions(): Partial<BuilderOptions> {
           <input v-model="disableLabelAttr" type="checkbox" data-qa="opt-disableLabel" />
           disabledAttrs: label
         </label>
+
+        <label>
+          <input v-model="hostConfirm" type="checkbox" data-qa="opt-confirm" />
+          confirm: host dialog
+        </label>
       </div>
     </div>
 
@@ -99,6 +121,17 @@ function resolvedOptions(): Partial<BuilderOptions> {
         <span class="preview-dot" /><span class="preview-dot" /><span class="preview-dot" />
         <span style="flex: 1" />
         <span class="caps preview-chrome-label">live instance</span>
+      </div>
+      <div
+        v-if="hostQuestion"
+        class="demo-toolbar"
+        role="alertdialog"
+        aria-labelledby="host-confirm-text"
+        data-qa="host-confirm"
+      >
+        <span id="host-confirm-text" data-qa="host-confirm-text">{{ hostQuestion.text }}</span>
+        <button type="button" class="demo-btn primary" data-qa="host-confirm-yes" @click="hostQuestion.answer(true)">Yes</button>
+        <button type="button" class="demo-btn" data-qa="host-confirm-no" @click="hostQuestion.answer(false)">No</button>
       </div>
       <div class="preview-window-body">
         <FormBuilder v-model="formData" :options="resolvedOptions()" />

@@ -151,6 +151,38 @@ test.describe('examples · FormBuilder options', () => {
   })
 })
 
+test.describe('examples · FormBuilder confirm option', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('#/examples/builder-options')
+    await page.locator('[data-qa="opt-confirm"]').check()
+    await page.locator('[data-qa="control-item"]', { hasText: /Text Field/ }).first().click()
+    await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(1)
+  })
+
+  test('remove waits for the host answer', async ({ page }) => {
+    await page.locator('[data-qa="field-remove-btn"]').click()
+    await expect(page.locator('[data-qa="host-confirm-text"]')).toHaveText('Remove "Text Field"?')
+    await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(1)
+
+    await page.locator('[data-qa="host-confirm-no"]').click()
+    await expect(page.locator('[data-qa="host-confirm"]')).toHaveCount(0)
+    await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(1)
+
+    await page.locator('[data-qa="field-remove-btn"]').click()
+    await page.locator('[data-qa="host-confirm-yes"]').click()
+    await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(0)
+  })
+
+  test('clear waits for the host answer', async ({ page }) => {
+    await page.locator('[data-qa="action-clear"]').click()
+    await expect(page.locator('[data-qa="host-confirm-text"]')).toHaveText('Clear all fields?')
+    await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(1)
+
+    await page.locator('[data-qa="host-confirm-yes"]').click()
+    await expect(page.locator('[data-qa="builder-field"]')).toHaveCount(0)
+  })
+})
+
 test.describe('examples · FormBuilder events', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('#/examples/builder-events')

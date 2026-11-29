@@ -4,7 +4,7 @@ import type { FormDataField, FormValueOption } from '../types/form-data'
 import { FieldType } from '../types/field-types'
 import type { BuilderOptions } from '../types/builder-options'
 import type { BuilderState } from '../types/builder-state'
-import type { CustomFieldPreset } from '../types/common'
+import type { ConfirmRequest, CustomFieldPreset } from '../types/common'
 import { provideBuilderOptions } from '../state/builderOptions'
 import { provideBuilderState } from '../state/builderState'
 import { provideBuilderRegistry } from '../state/builderRegistry'
@@ -66,6 +66,7 @@ function buildOptions(raw: Partial<BuilderOptions>): BuilderOptions {
     editOnAdd: raw.editOnAdd ?? false,
     fields: raw.fields ?? [],
     fieldRemoveWarn: raw.fieldRemoveWarn ?? false,
+    confirm: raw.confirm,
     inputSets: raw.inputSets ?? [],
     roles: raw.roles ?? {},
     scrollToFieldOnAdd: raw.scrollToFieldOnAdd ?? false,
@@ -225,8 +226,28 @@ function resolveInternalId(fieldId: string): string | undefined {
   return builder.findFieldIdByName(fieldId)
 }
 
-function handleFieldRemoved(payload: { fieldId: string; field: FormDataField }): void {
-  if (resolvedOptions.fieldRemoveWarn && !window.confirm(i18n.t('confirmRemove'))) {
+const pendingConfirmations = new Set<string>()
+
+async function hostConfirms(key: string, request: ConfirmRequest, confirm: NonNullable<BuilderOptions['confirm']>): Promise<boolean> {
+  if (pendingConfirmations.has(key)) {
+    return false
+  }
+  pendingConfirmations.add(key)
+  try {
+    return await confirm(request)
+  } finally {
+    pendingConfirmations.delete(key)
+  }
+}
+
+async function handleFieldRemoved(payload: { fieldId: string; field: FormDataField }): Promise<void> {
+  const hostConfirm = resolvedOptions.confirm
+  if (hostConfirm) {
+    const confirmed = await hostConfirms(`remove:${payload.fieldId}`, { action: 'remove', field: { ...payload.field } }, hostConfirm)
+    if (!confirmed || !resolveInternalId(payload.fieldId)) {
+      return
+    }
+  } else if (resolvedOptions.fieldRemoveWarn && !window.confirm(i18n.t('confirmRemove'))) {
     return
   }
   const internalId = resolveInternalId(payload.fieldId)
@@ -285,7 +306,11 @@ function handleSave(): void {
   save()
 }
 
-function handleClear(): void {
+async function handleClear(): Promise<void> {
+  const hostConfirm = resolvedOptions.confirm
+  if (hostConfirm && builder.fields.value.length > 0 && !(await hostConfirms('clear', { action: 'clear' }, hostConfirm))) {
+    return
+  }
   builder.clearFields()
   emit('clear')
 }
@@ -297,7 +322,7 @@ onMounted(() => {
 defineSlots<{
   'control-panel'(props: { controls: unknown[] }): void
   stage(props: { fields: FormDataField[] }): void
-  actions(props: { save: () => void; clear: () => void; getData: () => FormDataField[] }): void
+  actions(props: { save: () => void; clear: () => Promise<void>; getData: () => FormDataField[] }): void
 }>()
 
 defineExpose({

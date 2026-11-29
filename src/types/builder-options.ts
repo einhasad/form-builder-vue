@@ -1,6 +1,6 @@
 import type { FieldType } from './field-types'
 import type { FormDataField } from './form-data'
-import type { ActionButton, CustomFieldPreset, InputSet, NotifyCallbacks, UserAttrDef } from './common'
+import type { ActionButton, ConfirmRequest, CustomFieldPreset, InputSet, NotifyCallbacks, UserAttrDef } from './common'
 import type { FieldEvents } from './field-event'
 
 /** Configuration options for the FormBuilder component. */
@@ -16,6 +16,7 @@ export interface BuilderOptions {
   editOnAdd: boolean
   fields: CustomFieldPreset[]
   fieldRemoveWarn: boolean
+  confirm?: (request: ConfirmRequest) => boolean | Promise<boolean>
   inputSets: InputSet[]
   roles: Record<string, string>
   scrollToFieldOnAdd: boolean

@@ -35,6 +35,11 @@ export interface NotifyCallbacks {
   warning: (msg: string) => void
 }
 
+export interface ConfirmRequest {
+  action: 'remove' | 'clear'
+  field?: FormDataField
+}
+
 /** Definition for a user-defined custom attribute. */
 export interface UserAttrDef {
   label?: string | [string, string]

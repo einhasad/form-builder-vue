@@ -182,9 +182,23 @@ const userData = ref<UserDataMap>({})
 | `showActionButtons` | `boolean` | `true` | Show Save/Clear buttons |
 | `disabledAttrs` | `string[]` | `[]` | Attributes to disable in edit panel |
 | `editOnAdd` | `boolean` | `false` | Open edit panel on field add |
-| `fieldRemoveWarn` | `boolean` | `false` | Ask for confirmation (`window.confirm`) before removing a field |
+| `fieldRemoveWarn` | `boolean` | `false` | Ask for confirmation (`window.confirm`) before removing a field. Not used when `confirm` is set |
+| `confirm` | `(request: ConfirmRequest) => boolean \| Promise<boolean>` | `undefined` | Your own confirmation for removing a field (`{ action: 'remove', field }`) and for Clear (`{ action: 'clear' }`, asked only when the stage has fields). The builder waits for the answer; `removeField()` and `clearFields()` never ask |
 | `fields` | `CustomFieldPreset[]` | `[]` | Extra pre-configured controls in the panel |
 | `buttonStyles` | `string[]` | `['default', 'danger', 'info', 'primary', 'success', 'warning']` | Style choices for Button fields |
+
+`confirm` replaces `window.confirm` with the host's own dialog:
+
+```ts
+import type { BuilderOptions, ConfirmRequest } from '@einhasad-vue/form-builder-vue'
+
+const options: Partial<BuilderOptions> = {
+  confirm: ({ action, field }: ConfirmRequest) =>
+    openMyDialog(action === 'remove' ? `Remove "${field?.label ?? ''}"?` : 'Clear all fields?'), // boolean | Promise<boolean>
+}
+```
+
+The `clear` function passed to the `actions` slot asks too, and returns a promise that settles after the answer.
 
 The `BuilderOptions` type also declares `defaultFields`, `disabledFieldButtons`, `disabledSubtypes`, `disableHTMLLabels`, `inputSets`, `roles`, `scrollToFieldOnAdd`, `sortableControls`, `actionButtons`, `disabledActionButtons`, `notify`, `typeUserAttrs`, `typeUserDisabledAttrs` and `typeUserEvents`. They are accepted for compatibility with the original formBuilder but not yet supported.
 

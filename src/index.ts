@@ -11,7 +11,7 @@ export type { BuilderOptions } from './types/builder-options'
 export type { RendererOptions } from './types/renderer-options'
 export type { UserDataMap } from './types/user-data'
 export type { FieldEvents } from './types/field-event'
-export type { InputSet, ActionButton, CustomFieldPreset, NotifyCallbacks, UserAttrDef } from './types/common'
+export type { InputSet, ActionButton, ConfirmRequest, CustomFieldPreset, NotifyCallbacks, UserAttrDef } from './types/common'
 export type { BuilderState } from './types/builder-state'
 
 // Composables
