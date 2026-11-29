@@ -183,6 +183,33 @@ test.describe('examples · FormBuilder confirm option', () => {
   })
 })
 
+test.describe('examples · FormBuilder optionValues option', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('#/examples/builder-options')
+    await page.locator('[data-qa="control-item"]', { hasText: /Radio Group/ }).first().click()
+    await page.locator('[data-qa="field-edit-btn"]').first().click()
+  })
+
+  test('edit shows the value input, hidden removes it and keeps the stored value', async ({ page }) => {
+    await expect(page.locator('[data-qa="option-value"]')).toHaveCount(2)
+
+    await page.locator('[data-qa="opt-optionValues"]').selectOption('hidden')
+    await expect(page.locator('[data-qa="option-value"]')).toHaveCount(0)
+    await page.locator('[data-qa="option-label"]').first().fill('Brand new')
+    await expect(page.locator('[data-qa="options-model-json"]')).toContainText('"label": "Brand new"')
+    await expect(page.locator('[data-qa="options-model-json"]')).toContainText('"value": "option-1"')
+  })
+
+  test('fromLabel derives the value from the edited label', async ({ page }) => {
+    await page.locator('[data-qa="opt-optionValues"]').selectOption('fromLabel')
+    await expect(page.locator('[data-qa="option-value"]')).toHaveCount(0)
+    await page.locator('[data-qa="option-label"]').first().fill('A - Like New')
+    await expect(page.locator('[data-qa="option-label"]').first()).toHaveValue('A - Like New')
+    await expect(page.locator('[data-qa="options-model-json"]')).toContainText('"value": "a-like-new"')
+    await expect(page.locator('[data-qa="options-model-json"]')).toContainText('"value": "option-2"')
+  })
+})
+
 test.describe('examples · FormBuilder notify option', () => {
   test('Clear reports nothing to clear, then success after removing fields', async ({ page }) => {
     await page.goto('#/examples/builder-options')

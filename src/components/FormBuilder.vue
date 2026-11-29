@@ -67,6 +67,7 @@ function buildOptions(raw: Partial<BuilderOptions>): BuilderOptions {
     fields: raw.fields ?? [],
     fieldRemoveWarn: raw.fieldRemoveWarn ?? false,
     confirm: raw.confirm,
+    optionValues: raw.optionValues ?? 'edit',
     inputSets: raw.inputSets ?? [],
     roles: raw.roles ?? {},
     scrollToFieldOnAdd: raw.scrollToFieldOnAdd ?? false,

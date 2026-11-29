@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 import type { FormDataField, FormValueOption } from '../types/form-data'
+import type { BuilderOptions } from '../types/builder-options'
 import { useBuilderOptions } from '../state/builderOptions'
 import { useBuilderRegistry } from '../state/builderRegistry'
 import { useBuilderI18n } from '../state/builderI18n'
 import { FieldType, SUBTYPE_MAP } from '../types/field-types'
+import { optionValueFromLabel } from '../utils/optionValue'
 
 const DEFAULT_BUTTON_STYLES = ['default', 'danger', 'info', 'primary', 'success', 'warning']
 const BOOLEAN_ATTRS = new Set(['required', 'multiple', 'toggle', 'inline', 'other', 'access', 'requireValidOption'])
@@ -30,6 +32,10 @@ const selectedMarkerName = `${idPrefix}-selected`
 
 const buttonStyles = computed<string[]>(() =>
   builderOptions?.buttonStyles ?? DEFAULT_BUTTON_STYLES,
+)
+
+const optionValues = computed<NonNullable<BuilderOptions['optionValues']>>(() =>
+  builderOptions?.optionValues ?? 'edit',
 )
 
 const attrs = computed<string[]>(() => {
@@ -73,9 +79,16 @@ function updateAttr(attr: string, value: unknown): void {
   emit('update:field', { fieldId: props.fieldId, updates: { [attr]: value } })
 }
 
+function valueFromLabel(index: number, label: string): string {
+  const otherValues = getOptions().map((opt) => opt.value)
+  otherValues.splice(index, 1)
+  return optionValueFromLabel(label, index, otherValues)
+}
+
 function updateOptionLabel(index: number, label: string): void {
+  const derived = optionValues.value === 'fromLabel' ? { value: valueFromLabel(index, label) } : {}
   const updated = getOptions().map((opt, i) =>
-    i === index ? { ...opt, label } : opt,
+    i === index ? { ...opt, label, ...derived } : opt,
   )
   updateAttr('values', updated)
 }
@@ -254,6 +267,7 @@ function getOptions(): FormValueOption[] {
                 @input="updateOptionLabel(idx, ($event.target as HTMLInputElement).value)"
               >
               <input
+                v-if="optionValues === 'edit'"
                 type="text"
                 :value="option.value"
                 class="option-value-input"

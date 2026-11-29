@@ -184,6 +184,7 @@ const userData = ref<UserDataMap>({})
 | `editOnAdd` | `boolean` | `false` | Open edit panel on field add |
 | `fieldRemoveWarn` | `boolean` | `false` | Ask for confirmation (`window.confirm`) before removing a field. Not used when `confirm` is set |
 | `confirm` | `(request: ConfirmRequest) => boolean \| Promise<boolean>` | `undefined` | Your own confirmation for removing a field (`{ action: 'remove', field }`) and for Clear (`{ action: 'clear' }`, asked only when the stage has fields). The builder waits for the answer; `removeField()` and `clearFields()` never ask |
+| `optionValues` | `'edit' \| 'hidden' \| 'fromLabel'` | `'edit'` | Value input of each option in the edit panel: `'edit'` shows it; `'hidden'` removes it and leaves stored values alone (new options get `option-<n>`); `'fromLabel'` removes it and rewrites the value of an option whenever its label is edited |
 | `fields` | `CustomFieldPreset[]` | `[]` | Extra pre-configured controls in the panel |
 | `buttonStyles` | `string[]` | `['default', 'danger', 'info', 'primary', 'success', 'warning']` | Style choices for Button fields |
 
@@ -201,6 +202,8 @@ const options: Partial<BuilderOptions> = {
 ```
 
 The `clear` function passed to the `actions` slot asks too, and returns a promise that settles after the answer.
+
+With `optionValues: 'fromLabel'` the value is the label in lower case with every run of other characters replaced by `-` (`"B - Minor Wear"` becomes `b-minor-wear`; letters and digits of any script are kept), made unique within the field with `-2`, `-3`, and `option-<position>` when nothing is left. Only the option whose label is edited changes, so loaded values stay as saved until then. Answers stored with the old value no longer match a relabelled option; use `'hidden'` when values must stay stable.
 
 `notify` routes the builder's messages to the host's toasts; the texts are the i18n keys `noFieldsToClear` ("There are no fields to clear") and `allFieldsRemoved` ("All fields were removed"):
 

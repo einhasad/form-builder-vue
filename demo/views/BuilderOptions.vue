@@ -15,6 +15,8 @@ const hideButton = ref(false)
 
 const disableLabelAttr = ref(false)
 
+const optionValues = ref<NonNullable<BuilderOptions['optionValues']>>('edit')
+
 const hostNotify = ref(false)
 const hostMessages = ref<string[]>([])
 
@@ -57,6 +59,7 @@ function resolvedOptions(): Partial<BuilderOptions> {
     fieldRemoveWarn: fieldRemoveWarn.value,
     disableFields: resolvedDisableFields(),
     disabledAttrs: resolvedDisabledAttrs(),
+    optionValues: optionValues.value,
     confirm: hostConfirm.value ? askHost : undefined,
     notify: hostNotify.value ? hostNotifyCallbacks : undefined,
   }
@@ -68,6 +71,7 @@ function resolvedOptions(): Partial<BuilderOptions> {
     A selection of <code>BuilderOptions</code> is wired up below:
     <code>controlPosition</code>, <code>showActionButtons</code>, <code>editOnAdd</code>,
     <code>fieldRemoveWarn</code>, <code>disableFields</code>, <code>disabledAttrs</code>,
+    <code>optionValues</code> (edit the options of a Select or Radio Group and watch the JSON below),
     <code>confirm</code> (the page answers with its own Yes / No bar instead of <code>window.confirm</code>)
     and <code>notify</code> (press Clear to see the builder's messages listed under the options).
     Flip a toggle and watch the live instance react.
@@ -86,6 +90,15 @@ function resolvedOptions(): Partial<BuilderOptions> {
           <select v-model="controlPosition" class="demo-input" data-qa="opt-controlPosition">
             <option value="left">left</option>
             <option value="right">right</option>
+          </select>
+        </label>
+
+        <label>
+          <span>optionValues</span>
+          <select v-model="optionValues" class="demo-input" data-qa="opt-optionValues">
+            <option value="edit">edit</option>
+            <option value="hidden">hidden</option>
+            <option value="fromLabel">fromLabel</option>
           </select>
         </label>
 
@@ -155,6 +168,15 @@ function resolvedOptions(): Partial<BuilderOptions> {
       <div class="preview-window-body">
         <FormBuilder v-model="formData" :options="resolvedOptions()" />
       </div>
+    </div>
+
+    <div class="preview-window">
+      <div class="preview-chrome">
+        <span class="preview-dot" /><span class="preview-dot" /><span class="preview-dot" />
+        <span style="flex: 1" />
+        <span class="caps preview-chrome-label">v-model</span>
+      </div>
+      <pre class="demo-pre" data-qa="options-model-json">{{ JSON.stringify(formData, null, 2) }}</pre>
     </div>
   </div>
 </template>

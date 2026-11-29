@@ -688,6 +688,7 @@ const OPTIONS_ROWS = [
   ['fieldRemoveWarn', 'boolean', 'false', 'Ask for confirmation (window.confirm) before removing a field. Not used when confirm is set.'],
   ['confirm', '(request: ConfirmRequest) => boolean | Promise<boolean>', 'undefined', "Your own confirmation for removing a field ({ action: 'remove', field }) and for Clear ({ action: 'clear' }, asked only when the stage has fields). The builder waits for the answer; removeField() and clearFields() never ask."],
   ['notify', '{ error?, success?, warning? }', 'undefined', 'Callbacks (message: string) => void for the builder\'s own messages: warning when Clear is used on an empty stage, success after Clear removed the fields. error is accepted but the builder has no error messages yet. clearFields() stays silent.'],
+  ['optionValues', "'edit' | 'hidden' | 'fromLabel'", "'edit'", "Value input of each option in the edit panel: 'edit' shows it; 'hidden' removes it and leaves stored values alone; 'fromLabel' removes it and rewrites the value of an option whenever its label is edited (lower case, other characters become -, unique within the field)."],
   ['fields', 'CustomFieldPreset[]', '[]', 'Extra pre-configured controls in the panel.'],
   ['buttonStyles', 'string[]', "['default', 'danger', 'info', 'primary', 'success', 'warning']", 'Style choices for Button fields.'],
 ]
