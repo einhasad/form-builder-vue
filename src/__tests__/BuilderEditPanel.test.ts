@@ -570,6 +570,56 @@ describe('BuilderEditPanel', () => {
     ])
   })
 
+  const storedTruthyFlags = (): NonNullable<FormDataField['values']> => JSON.parse(
+    '[{"label":"Option 1","value":"option-1","selected":1},{"label":"Option 2","value":"option-2"},{"label":"Option 3","value":"option-3","selected":"true"}]',
+  ) as NonNullable<FormDataField['values']>
+
+  const storedWithFlag = (flag: string): NonNullable<FormDataField['values']> => JSON.parse(
+    `[{"label":"Option 1","value":"option-1"},{"label":"Option 2","value":"option-2","selected":${flag}},{"label":"Option 3","value":"option-3"}]`,
+  ) as NonNullable<FormDataField['values']>
+
+  function checkedMarkers(wrapper: ReturnType<typeof mount>): boolean[] {
+    return wrapper.findAll('[data-qa="option-selected"]').map((marker) => (marker.element as HTMLInputElement).checked)
+  }
+
+  it('shows options of a multi-choice field stored with selected: 1 or "true" as selected, without rewriting them', () => {
+    const wrapper = createWrapper({ type: FieldType.CheckboxGroup, label: 'L', name: 'n', access: false, values: storedTruthyFlags() })
+
+    expect(checkedMarkers(wrapper)).toEqual([true, false, true])
+    expect(wrapper.findComponent(BuilderEditPanel).emitted('update:field')).toBeUndefined()
+  })
+
+  it.each(['1', '"true"'])('shows the option of a single-choice field stored with selected: %s as selected, without rewriting it', (flag) => {
+    const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: storedWithFlag(flag) })
+
+    expect(checkedMarkers(wrapper)).toEqual([false, true, false])
+    expect(wrapper.findComponent(BuilderEditPanel).emitted('update:field')).toBeUndefined()
+  })
+
+  it.each(['1', '"true"'])('clears the shown radio of an option stored with selected: %s when it is clicked', async (flag) => {
+    const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: storedWithFlag(flag) })
+
+    await wrapper.findAll('[data-qa="option-selected"]')[1]?.trigger('click')
+
+    expect(JSON.stringify(lastValues(wrapper))).toBe('[{"label":"Option 1","value":"option-1"},{"label":"Option 2","value":"option-2","selected":false},{"label":"Option 3","value":"option-3"}]')
+  })
+
+  it('keeps selected: 1 and "true" as stored when another attribute of an option is edited', async () => {
+    const wrapper = createWrapper({ type: FieldType.CheckboxGroup, label: 'L', name: 'n', access: false, values: storedTruthyFlags() })
+
+    await wrapper.findAll('[data-qa="option-label"]')[1]?.setValue('Changed')
+
+    expect(JSON.stringify(lastValues(wrapper))).toBe('[{"label":"Option 1","value":"option-1","selected":1},{"label":"Changed","value":"option-2"},{"label":"Option 3","value":"option-3","selected":"true"}]')
+  })
+
+  it('switching a select from multiple to single keeps the last option stored with a truthy flag, as stored', async () => {
+    const wrapper = createWrapper({ type: FieldType.Select, label: 'L', name: 'n', access: false, multiple: true, values: storedTruthyFlags() })
+
+    await multipleCheckbox(wrapper).setValue(false)
+
+    expect(JSON.stringify(lastUpdates(wrapper))).toBe('{"multiple":false,"values":[{"label":"Option 1","value":"option-1","selected":false},{"label":"Option 2","value":"option-2"},{"label":"Option 3","value":"option-3","selected":"true"}]}')
+  })
+
   it('clicking the selected radio of a single-choice field again leaves none selected', async () => {
     const wrapper = createWrapper({ type: FieldType.RadioGroup, label: 'L', name: 'n', access: false, values: threeOptions() })
     await wrapper.findAll('[data-qa="option-selected"]')[0]?.trigger('click')

@@ -101,7 +101,7 @@ function updateOptionValue(index: number, value: string): void {
 }
 
 function lastSelectedIndex(options: FormValueOption[]): number {
-  return options.map((opt) => opt.selected === true).lastIndexOf(true)
+  return options.map((opt) => Boolean(opt.selected)).lastIndexOf(true)
 }
 
 function withOnlySelected(options: FormValueOption[], index: number): FormValueOption[] {
@@ -109,7 +109,7 @@ function withOnlySelected(options: FormValueOption[], index: number): FormValueO
 }
 
 function isMarkerChecked(option: FormValueOption, index: number): boolean {
-  return isSingleChoice.value ? index === lastSelectedIndex(getOptions()) : option.selected === true
+  return isSingleChoice.value ? index === lastSelectedIndex(getOptions()) : Boolean(option.selected)
 }
 
 function updateOptionSelected(index: number, selected: boolean): void {

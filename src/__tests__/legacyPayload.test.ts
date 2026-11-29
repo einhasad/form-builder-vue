@@ -107,6 +107,36 @@ describe('schema types accept custom type strings and numeric attributes', () =>
   })
 })
 
+describe('options stored with a truthy non-boolean selected flag', () => {
+  const STORED_JSON = '[{"type":"checkbox-group","label":"Condition","name":"condition","values":[{"label":"A","value":"a","selected":1},{"label":"B","value":"b"},{"label":"C","value":"c","selected":"true"}]},{"type":"radio-group","label":"Works?","name":"works","values":[{"label":"Yes","value":"yes","selected":"true"},{"label":"No","value":"no"}]}]'
+
+  function storedFields(): FormDataField[] {
+    return JSON.parse(STORED_JSON) as FormDataField[]
+  }
+
+  it('answers with those options in the renderer', () => {
+    expect(storedFields().map((field) => defaultAnswer(field))).toEqual([['a', 'c'], ['yes']])
+  })
+
+  it('shows them as selected in the edit panel and keeps the stored data byte-identical', async () => {
+    const wrapper = mount(FormBuilder, { props: { modelValue: storedFields() }, attachTo: document.body })
+    const shownAsSelected: boolean[][] = []
+
+    for (const fieldId of builderApi(wrapper).getFieldIds()) {
+      builderApi(wrapper).toggleFieldEdit(fieldId)
+      await flushPromises()
+      shownAsSelected.push(wrapper.findAll('[data-qa="edit-panel"] [data-qa="option-selected"]').map((marker) => (marker.element as HTMLInputElement).checked))
+      builderApi(wrapper).toggleFieldEdit(fieldId)
+      await flushPromises()
+    }
+
+    expect(shownAsSelected).toEqual([[true, false, true], [true, false]])
+    expect(JSON.stringify(builderApi(wrapper).getData())).toBe(STORED_JSON)
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    wrapper.unmount()
+  })
+})
+
 describe('options without a selected key', () => {
   const question: FormDataField = {
     type: 'radio-group',
