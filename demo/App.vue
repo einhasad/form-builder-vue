@@ -664,12 +664,12 @@ const EVENTS_ROWS = [
 ]
 
 const METHODS_ROWS = [
-  ['getData()', 'FormDataField[]', 'Current form data.'],
+  ['getData(options?)', 'FormDataField[]', "Current form data. getData({ pick: ['type', 'label'] }) returns only the listed attributes of every field."],
   ['setData(fields)', 'void', 'Replace all fields.'],
   ['addField(field, index?)', 'string', 'Insert a field (appended when no index); returns its id.'],
   ['removeField(fieldId)', 'boolean', 'Remove a field by id; false when not found.'],
   ['clearFields()', 'void', 'Remove all fields.'],
-  ['save()', 'FormDataField[]', 'Emit save and return the current form data.'],
+  ['save()', 'FormDataField[]', 'Emit save and return the current form data (only the persistAttrs attributes when that option is set).'],
   ['getFieldIds()', 'string[]', 'Field ids in stage order, for removeField / toggleFieldEdit.'],
   ['getFieldTypes(activeOnly?)', 'string[]', 'Registered field types; activeOnly drops disableFields.'],
   ['toggleFieldEdit(fieldId | null)', 'void', 'Open the edit panel for a field (null closes it).'],
@@ -689,6 +689,7 @@ const OPTIONS_ROWS = [
   ['confirm', '(request: ConfirmRequest) => boolean | Promise<boolean>', 'undefined', "Your own confirmation for removing a field ({ action: 'remove', field }) and for Clear ({ action: 'clear' }, asked only when the stage has fields). The builder waits for the answer; removeField() and clearFields() never ask."],
   ['notify', '{ error?, success?, warning? }', 'undefined', 'Callbacks (message: string) => void for the builder\'s own messages: warning when Clear is used on an empty stage, success after Clear removed the fields. error is accepted but the builder has no error messages yet. clearFields() stays silent.'],
   ['optionValues', "'edit' | 'hidden' | 'fromLabel'", "'edit'", "Value input of each option in the edit panel: 'edit' shows it; 'hidden' removes it and leaves stored values alone; 'fromLabel' removes it and rewrites the value of an option whenever its label is edited (lower case, other characters become -, unique within the field)."],
+  ['persistAttrs', 'string[]', 'undefined', 'Attributes kept in the data of the save event and the save() result. v-model and getData() still carry every attribute.'],
   ['fields', 'CustomFieldPreset[]', '[]', 'Extra pre-configured controls in the panel.'],
   ['buttonStyles', 'string[]', "['default', 'danger', 'info', 'primary', 'success', 'warning']", 'Style choices for Button fields.'],
 ]

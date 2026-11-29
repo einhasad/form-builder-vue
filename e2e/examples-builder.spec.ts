@@ -303,6 +303,15 @@ test.describe('examples · FormBuilder methods', () => {
     await expect(page.locator('[data-qa="stage-empty"]')).toBeVisible()
   })
 
+  test('getData({ pick }) returns only the picked attributes', async ({ page }) => {
+    await page.locator('[data-qa="m-setData"]').click()
+    await page.locator('[data-qa="m-getData-pick"]').click()
+    const output = page.locator('[data-qa="saved-output"]')
+    await expect(output).toContainText('"name": "name-preset"')
+    await expect(output).not.toContainText('className')
+    await expect(output).not.toContainText('access')
+  })
+
   test('save() returns the form data JSON', async ({ page }) => {
     await page.locator('[data-qa="m-setData"]').click()
     await page.locator('[data-qa="m-save"]').click()

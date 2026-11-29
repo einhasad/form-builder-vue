@@ -499,3 +499,44 @@ describe('useFormBuilder rows', () => {
     expect(builder.getData()).toEqual(loaded)
   })
 })
+
+describe('useFormBuilder getData pick', () => {
+  const stored: FormDataField[] = [
+    { type: FieldType.Number, required: true, label: 'Fuel', className: 'form-control', name: 'fuel', access: false, subtype: 'number', min: 5, max: 10 },
+    { type: FieldType.RadioGroup, required: false, label: 'Works?', inline: false, name: 'works', access: false, other: false, values: [{ label: 'Yes', value: 'yes', selected: true }] },
+    { type: FieldType.Header, subtype: 'h1', label: 'Section', access: false },
+  ]
+
+  function loaded(): ReturnType<typeof useFormBuilder> {
+    const builder = useFormBuilder()
+    builder.setData(stored)
+    return builder
+  }
+
+  it('returns every attribute without options and with an empty options object', () => {
+    expect(JSON.stringify(loaded().getData())).toBe(JSON.stringify(stored))
+    expect(JSON.stringify(loaded().getData({}))).toBe(JSON.stringify(stored))
+  })
+
+  it('keeps only the picked attributes, in the order the field stores them, and skips absent ones', () => {
+    const data = loaded().getData({ pick: ['values', 'name', 'max', 'min', 'label', 'type'] })
+
+    expect(JSON.stringify(data)).toBe(JSON.stringify([
+      { type: 'number', label: 'Fuel', name: 'fuel', min: 5, max: 10 },
+      { type: 'radio-group', label: 'Works?', name: 'works', values: [{ label: 'Yes', value: 'yes', selected: true }] },
+      { type: 'header', label: 'Section' },
+    ]))
+  })
+
+  it('returns empty objects for an empty pick list', () => {
+    expect(loaded().getData({ pick: [] })).toEqual([{}, {}, {}])
+  })
+
+  it('does not change the builder state', () => {
+    const builder = loaded()
+    builder.getData({ pick: ['label'] })
+
+    expect(JSON.stringify(builder.getData())).toBe(JSON.stringify(stored))
+    expect(JSON.stringify(builder.fields.value)).toBe(JSON.stringify(stored))
+  })
+})

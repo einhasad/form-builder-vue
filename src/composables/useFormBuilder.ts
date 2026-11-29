@@ -1,5 +1,6 @@
 import { ref, computed, type Ref, type ComputedRef } from 'vue'
 import type { FormDataField } from '../types/form-data'
+import type { GetDataOptions } from '../types/common'
 
 /** Generates a unique field ID. */
 function generateFieldId(counter: number): string {
@@ -39,7 +40,7 @@ export function useFormBuilder(): {
   clearFields: () => void
   selectField: (fieldId: string | null) => void
   reorderFields: (fieldIds: string[]) => void
-  getData: () => FormDataField[]
+  getData: (options?: GetDataOptions) => FormDataField[]
   setData: (newFields: FormDataField[]) => void
   findFieldIdByName: (name: string) => string | undefined
 } {
@@ -333,12 +334,18 @@ export function useFormBuilder(): {
     internalFields.value = reordered
   }
 
+  function pickAttrs(field: FormDataField, pick: string[]): FormDataField {
+    return Object.fromEntries(Object.entries(field).filter(([attr]) => pick.includes(attr))) as FormDataField
+  }
+
   /**
    * Get serialized data (strips internal IDs).
+   * @param options - `pick` keeps only the listed attributes of every field.
    * @returns Array of field data.
    */
-  function getData(): FormDataField[] {
-    return internalFields.value.map((entry) => ({ ...entry.field }))
+  function getData(options: GetDataOptions = {}): FormDataField[] {
+    const { pick } = options
+    return internalFields.value.map((entry) => (pick ? pickAttrs(entry.field, pick) : { ...entry.field }))
   }
 
   /**

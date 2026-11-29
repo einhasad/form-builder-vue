@@ -35,6 +35,10 @@ export interface NotifyCallbacks {
   warning: (msg: string) => void
 }
 
+export interface GetDataOptions {
+  pick?: string[]
+}
+
 export interface ConfirmRequest {
   action: 'remove' | 'clear'
   field?: FormDataField

@@ -29,6 +29,7 @@ export interface BuilderOptions {
   typeUserDisabledAttrs: Record<string, string[]>
   typeUserEvents: Record<string, FieldEvents>
   optionValues?: 'edit' | 'hidden' | 'fromLabel'
+  persistAttrs?: string[]
   /**
    * Style names rendered as buttons in the edit panel for the `style`
    * attribute (Button field). Each name is set as `data-style` on the

@@ -302,3 +302,59 @@ describe('FormBuilder notify option', () => {
     expect(notify.warning).not.toHaveBeenCalled()
   })
 })
+
+describe('FormBuilder persistence shaping', () => {
+  const stored = (): FormDataField[] => [
+    { type: FieldType.Text, required: false, label: 'A', className: 'form-control', name: 'a', access: false, subtype: 'text' },
+    { type: FieldType.Header, subtype: 'h1', label: 'H', access: false },
+  ]
+  const picked = [{ type: 'text', label: 'A', name: 'a' }, { type: 'header', label: 'H' }]
+
+  interface PersistApi {
+    getData: (options?: { pick?: string[] }) => FormDataField[]
+    save: () => FormDataField[]
+  }
+
+  it('exposed getData({ pick }) returns only the picked attributes and getData() everything', () => {
+    const api = mountBuilder({}, stored()).vm as unknown as PersistApi
+
+    expect(api.getData({ pick: ['type', 'label', 'name'] })).toEqual(picked)
+    expect(JSON.stringify(api.getData())).toBe(JSON.stringify(stored()))
+  })
+
+  it('passes getData with pick support to the actions slot', async () => {
+    const saved: FormDataField[][] = []
+    const wrapper = mount(defineComponent({
+      render: () => h(FormBuilder, { modelValue: stored() }, {
+        actions: ({ getData }: { getData: (options?: { pick?: string[] }) => FormDataField[] }) =>
+          h('button', { 'data-qa': 'host-save', onClick: () => { saved.push(getData({ pick: ['type', 'label', 'name'] })) } }),
+      }),
+    }))
+
+    await wrapper.find('[data-qa="host-save"]').trigger('click')
+
+    expect(saved).toEqual([picked])
+  })
+
+  it('persistAttrs shapes the save event and the save() result but not getData() or v-model', async () => {
+    const wrapper = mountBuilder({ persistAttrs: ['type', 'label', 'name'] }, stored())
+    const api = wrapper.vm as unknown as PersistApi
+
+    await wrapper.find('[data-qa="action-save"]').trigger('click')
+    expect(wrapper.emitted('save')?.[0]?.[0]).toEqual({ formData: picked })
+
+    expect(api.save()).toEqual(picked)
+    expect(wrapper.emitted('save')?.[1]?.[0]).toEqual({ formData: picked })
+
+    expect(JSON.stringify(api.getData())).toBe(JSON.stringify(stored()))
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
+
+  it('saves every attribute without persistAttrs', async () => {
+    const wrapper = mountBuilder({}, stored())
+
+    await wrapper.find('[data-qa="action-save"]').trigger('click')
+
+    expect(JSON.stringify(wrapper.emitted('save')?.[0]?.[0])).toBe(JSON.stringify({ formData: stored() }))
+  })
+})

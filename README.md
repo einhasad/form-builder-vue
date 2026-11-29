@@ -123,12 +123,12 @@ const userData = ref<UserDataMap>({})
 
 | Method | Description |
 |--------|-------------|
-| `getData()` | Get current form data array |
+| `getData(options?)` | Get current form data array. `getData({ pick: ['type', 'label', 'name', 'values'] })` returns only the listed attributes of every field (attributes a field does not have are skipped) |
 | `setData(fields)` | Set form data |
 | `addField(field, index?)` | Add a new field (appended when no index); returns its id |
 | `removeField(id)` | Remove field by id; returns `false` when not found |
 | `clearFields()` | Remove all fields |
-| `save()` | Emits `save` and returns current form data |
+| `save()` | Emits `save` and returns current form data (only the `persistAttrs` attributes when that option is set) |
 | `getFieldIds()` | Field ids in stage order, for `removeField` / `toggleFieldEdit` |
 | `getFieldTypes(activeOnly?)` | Registered field types; `activeOnly` drops `disableFields` |
 | `toggleFieldEdit(id \| null)` | Open the edit panel for a field (`null` closes it) |
@@ -185,6 +185,7 @@ const userData = ref<UserDataMap>({})
 | `fieldRemoveWarn` | `boolean` | `false` | Ask for confirmation (`window.confirm`) before removing a field. Not used when `confirm` is set |
 | `confirm` | `(request: ConfirmRequest) => boolean \| Promise<boolean>` | `undefined` | Your own confirmation for removing a field (`{ action: 'remove', field }`) and for Clear (`{ action: 'clear' }`, asked only when the stage has fields). The builder waits for the answer; `removeField()` and `clearFields()` never ask |
 | `optionValues` | `'edit' \| 'hidden' \| 'fromLabel'` | `'edit'` | Value input of each option in the edit panel: `'edit'` shows it; `'hidden'` removes it and leaves stored values alone (new options get `option-<n>`); `'fromLabel'` removes it and rewrites the value of an option whenever its label is edited |
+| `persistAttrs` | `string[]` | `undefined` (all attributes) | Attributes kept in the data of the `save` event and the `save()` result, for backends that accept a fixed set. `v-model` and `getData()` still carry every attribute |
 | `fields` | `CustomFieldPreset[]` | `[]` | Extra pre-configured controls in the panel |
 | `buttonStyles` | `string[]` | `['default', 'danger', 'info', 'primary', 'success', 'warning']` | Style choices for Button fields |
 
@@ -204,6 +205,8 @@ const options: Partial<BuilderOptions> = {
 The `clear` function passed to the `actions` slot asks too, and returns a promise that settles after the answer.
 
 With `optionValues: 'fromLabel'` the value is the label in lower case with every run of other characters replaced by `-` (`"B - Minor Wear"` becomes `b-minor-wear`; letters and digits of any script are kept), made unique within the field with `-2`, `-3`, and `option-<position>` when nothing is left. Only the option whose label is edited changes, so loaded values stay as saved until then. Answers stored with the old value no longer match a relabelled option; use `'hidden'` when values must stay stable.
+
+To save only what your backend accepts, either set `persistAttrs` (shapes the `save` event and `save()`), or call `getData({ pick })` yourself; the `getData` passed to the `actions` slot takes the same argument. Keep `v-model` unshaped: the builder needs every attribute to edit the form again.
 
 `notify` routes the builder's messages to the host's toasts; the texts are the i18n keys `noFieldsToClear` ("There are no fields to clear") and `allFieldsRemoved` ("All fields were removed"):
 

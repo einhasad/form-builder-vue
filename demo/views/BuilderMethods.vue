@@ -43,6 +43,11 @@ function removeFirst(): void {
   builder.value?.removeField(firstId)
 }
 
+function showPicked(): void {
+  const data = builder.value?.getData({ pick: ['type', 'label', 'name'] }) ?? []
+  savedOutput.value = JSON.stringify(data, null, 2)
+}
+
 function save(): void {
   const data = builder.value?.save() ?? []
   savedOutput.value = JSON.stringify(data, null, 2)
@@ -70,6 +75,7 @@ const fieldCount = computed(() => formData.value.length)
         <button type="button" class="demo-btn" data-qa="m-removeFirst" @click="removeFirst">removeField(first)</button>
         <button type="button" class="demo-btn" data-qa="m-clearFields" @click="clearAll">clearFields()</button>
         <button type="button" class="demo-btn" data-qa="m-save" @click="save">save()</button>
+        <button type="button" class="demo-btn" data-qa="m-getData-pick" @click="showPicked">getData({ pick: ['type', 'label', 'name'] })</button>
         <span class="demo-meta" data-qa="m-count">Fields: {{ fieldCount }}</span>
       </div>
       <div class="preview-window-body">
@@ -81,7 +87,7 @@ const fieldCount = computed(() => formData.value.length)
       <div class="preview-chrome">
         <span class="preview-dot" /><span class="preview-dot" /><span class="preview-dot" />
         <span style="flex: 1" />
-        <span class="caps preview-chrome-label">save() output</span>
+        <span class="caps preview-chrome-label">save() / getData() output</span>
       </div>
       <pre class="demo-pre" data-qa="saved-output">{{ savedOutput || '(click save)' }}</pre>
     </div>

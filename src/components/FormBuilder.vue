@@ -4,7 +4,7 @@ import type { FormDataField, FormValueOption } from '../types/form-data'
 import { FieldType } from '../types/field-types'
 import type { BuilderOptions } from '../types/builder-options'
 import type { BuilderState } from '../types/builder-state'
-import type { ConfirmRequest, CustomFieldPreset } from '../types/common'
+import type { ConfirmRequest, CustomFieldPreset, GetDataOptions } from '../types/common'
 import { provideBuilderOptions } from '../state/builderOptions'
 import { provideBuilderState } from '../state/builderState'
 import { provideBuilderRegistry } from '../state/builderRegistry'
@@ -68,6 +68,7 @@ function buildOptions(raw: Partial<BuilderOptions>): BuilderOptions {
     fieldRemoveWarn: raw.fieldRemoveWarn ?? false,
     confirm: raw.confirm,
     optionValues: raw.optionValues ?? 'edit',
+    persistAttrs: raw.persistAttrs,
     inputSets: raw.inputSets ?? [],
     roles: raw.roles ?? {},
     scrollToFieldOnAdd: raw.scrollToFieldOnAdd ?? false,
@@ -298,7 +299,7 @@ function handleControlDropped(payload: { type: string; index: number; rowId?: st
 }
 
 function save(): FormDataField[] {
-  const formData = builder.getData()
+  const formData = builder.getData({ pick: resolvedOptions.persistAttrs })
   emit('save', { formData })
   return formData
 }
@@ -329,7 +330,7 @@ onMounted(() => {
 defineSlots<{
   'control-panel'(props: { controls: unknown[] }): void
   stage(props: { fields: FormDataField[] }): void
-  actions(props: { save: () => void; clear: () => Promise<void>; getData: () => FormDataField[] }): void
+  actions(props: { save: () => void; clear: () => Promise<void>; getData: (options?: GetDataOptions) => FormDataField[] }): void
 }>()
 
 defineExpose({

@@ -123,10 +123,10 @@ test.describe('demo page', () => {
 
   test('BuilderOptions table lists all documented options', async ({ page }) => {
     const rows = page.locator('#options tbody tr')
-    await expect(rows).toHaveCount(12)
+    await expect(rows).toHaveCount(13)
     for (const opt of [
       'controlPosition', 'controlOrder', 'disableFields', 'disabledAttrs', 'showActionButtons',
-      'editOnAdd', 'fieldRemoveWarn', 'confirm', 'notify', 'optionValues', 'fields', 'buttonStyles',
+      'editOnAdd', 'fieldRemoveWarn', 'confirm', 'notify', 'optionValues', 'persistAttrs', 'fields', 'buttonStyles',
     ]) {
       await expect(page.locator('#options .prop-name', { hasText: new RegExp(`^${opt}$`) })).toBeVisible()
     }
