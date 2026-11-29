@@ -203,7 +203,7 @@ const options: Partial<BuilderOptions> = {
 
 The `clear` function passed to the `actions` slot asks too, and returns a promise that settles after the answer.
 
-Settle the promise on cancel too (resolve `false`). A question is not a lock: when the user removes the same field again, or uses Clear again, while its question is still open, `confirm` is called again and only the answer to the latest question counts; an answer to a superseded question is ignored. Questions about different fields are independent, so a host with a single dialog resolves the question it replaces with `false`.
+Settle the promise on cancel too (resolve `false`). A question is not a lock: when the user removes the same field again, or uses Clear again, while its question is still open, `confirm` is called again and only the answer to the latest question counts; an answer to a superseded question is ignored. Questions about different fields are independent, so a host with a single dialog resolves the question it replaces with `false`. An answer that arrives after the builder was unmounted is ignored: nothing is removed and `notify` is not called.
 
 With `optionValues: 'fromLabel'` the value is the label in lower case with every run of other characters replaced by `-` (`"B - Minor Wear"` becomes `b-minor-wear`; letters and digits of any script are kept), made unique within the field with `-2`, `-3`, and `option-<position>` when nothing is left. Only the option whose label is edited changes, so loaded values stay as saved until then. Answers stored with the old value no longer match a relabelled option; use `'hidden'` when values must stay stable.
 

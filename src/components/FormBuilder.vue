@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, watch, onMounted } from 'vue'
+import { reactive, watch, onMounted, onBeforeUnmount } from 'vue'
 import type { FormDataField, FormValueOption } from '../types/form-data'
 import { FieldType } from '../types/field-types'
 import type { BuilderOptions } from '../types/builder-options'
@@ -230,13 +230,14 @@ function resolveInternalId(fieldId: string): string | undefined {
 
 const latestQuestionBySubject = new Map<string, number>()
 let askedQuestions = 0
+let unmounted = false
 
 async function hostConfirms(subject: string, request: ConfirmRequest, confirm: NonNullable<BuilderOptions['confirm']>): Promise<boolean> {
   askedQuestions += 1
   const question = askedQuestions
   latestQuestionBySubject.set(subject, question)
   const confirmed = await confirm(request)
-  if (latestQuestionBySubject.get(subject) !== question) {
+  if (unmounted || latestQuestionBySubject.get(subject) !== question) {
     return false
   }
   latestQuestionBySubject.delete(subject)
@@ -326,6 +327,10 @@ async function handleClear(): Promise<void> {
 
 onMounted(() => {
   emit('loaded')
+})
+
+onBeforeUnmount(() => {
+  unmounted = true
 })
 
 defineSlots<{

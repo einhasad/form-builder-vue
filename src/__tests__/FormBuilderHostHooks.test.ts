@@ -233,6 +233,35 @@ describe('FormBuilder confirm option', () => {
     expect(wrapper.emitted('clear')).toBeUndefined()
   })
 
+  it('ignores a Clear answer that arrives after the builder was unmounted', async () => {
+    const host = deferredAnswer()
+    const notify = { success: vi.fn(), warning: vi.fn() }
+    const wrapper = mountBuilder({ confirm: host.confirm, notify })
+    const api = wrapper.vm as unknown as { getData: () => FormDataField[] }
+    await wrapper.find('[data-qa="action-clear"]').trigger('click')
+
+    wrapper.unmount()
+    host.answer(true)
+    await flushPromises()
+
+    expect(notify.success).not.toHaveBeenCalled()
+    expect(notify.warning).not.toHaveBeenCalled()
+    expect(api.getData()).toEqual(twoFields())
+  })
+
+  it('ignores a remove answer that arrives after the builder was unmounted', async () => {
+    const host = deferredAnswer()
+    const wrapper = mountBuilder({ confirm: host.confirm })
+    const api = wrapper.vm as unknown as { getData: () => FormDataField[] }
+    await wrapper.find('[data-qa="field-remove-btn"]').trigger('click')
+
+    wrapper.unmount()
+    host.answer(true)
+    await flushPromises()
+
+    expect(api.getData()).toEqual(twoFields())
+  })
+
   it('does not ask before clearing an empty builder', async () => {
     const confirm = vi.fn(() => false)
     const wrapper = mountBuilder({ confirm }, [])
