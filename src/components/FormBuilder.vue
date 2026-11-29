@@ -307,12 +307,18 @@ function handleSave(): void {
 }
 
 async function handleClear(): Promise<void> {
+  const hadFields = builder.fields.value.length > 0
   const hostConfirm = resolvedOptions.confirm
-  if (hostConfirm && builder.fields.value.length > 0 && !(await hostConfirms('clear', { action: 'clear' }, hostConfirm))) {
+  if (hostConfirm && hadFields && !(await hostConfirms('clear', { action: 'clear' }, hostConfirm))) {
     return
   }
   builder.clearFields()
   emit('clear')
+  if (hadFields) {
+    resolvedOptions.notify?.success?.(i18n.t('allFieldsRemoved'))
+  } else {
+    resolvedOptions.notify?.warning?.(i18n.t('noFieldsToClear'))
+  }
 }
 
 onMounted(() => {

@@ -24,7 +24,7 @@ export interface BuilderOptions {
   showActionButtons: boolean
   actionButtons: ActionButton[]
   disabledActionButtons: string[]
-  notify?: NotifyCallbacks
+  notify?: Partial<NotifyCallbacks>
   typeUserAttrs: Record<string, Record<string, UserAttrDef>>
   typeUserDisabledAttrs: Record<string, string[]>
   typeUserEvents: Record<string, FieldEvents>

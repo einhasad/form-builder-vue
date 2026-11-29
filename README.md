@@ -187,6 +187,8 @@ const userData = ref<UserDataMap>({})
 | `fields` | `CustomFieldPreset[]` | `[]` | Extra pre-configured controls in the panel |
 | `buttonStyles` | `string[]` | `['default', 'danger', 'info', 'primary', 'success', 'warning']` | Style choices for Button fields |
 
+| `notify` | `{ error?, success?, warning? }` — each `(message: string) => void` | `undefined` (silent) | Receives the builder's own messages: `warning` when Clear is used on an empty stage (`noFieldsToClear`), `success` after Clear removed the fields (`allFieldsRemoved`). `error` is accepted but the builder has no error messages yet. `clearFields()` stays silent |
+
 `confirm` replaces `window.confirm` with the host's own dialog:
 
 ```ts
@@ -200,7 +202,18 @@ const options: Partial<BuilderOptions> = {
 
 The `clear` function passed to the `actions` slot asks too, and returns a promise that settles after the answer.
 
-The `BuilderOptions` type also declares `defaultFields`, `disabledFieldButtons`, `disabledSubtypes`, `disableHTMLLabels`, `inputSets`, `roles`, `scrollToFieldOnAdd`, `sortableControls`, `actionButtons`, `disabledActionButtons`, `notify`, `typeUserAttrs`, `typeUserDisabledAttrs` and `typeUserEvents`. They are accepted for compatibility with the original formBuilder but not yet supported.
+`notify` routes the builder's messages to the host's toasts; the texts are the i18n keys `noFieldsToClear` ("There are no fields to clear") and `allFieldsRemoved` ("All fields were removed"):
+
+```ts
+const options: Partial<BuilderOptions> = {
+  notify: {
+    warning: (message) => toast.warning(message),
+    success: (message) => toast.success(message),
+  },
+}
+```
+
+The `BuilderOptions` type also declares `defaultFields`, `disabledFieldButtons`, `disabledSubtypes`, `disableHTMLLabels`, `inputSets`, `roles`, `scrollToFieldOnAdd`, `sortableControls`, `actionButtons`, `disabledActionButtons`, `typeUserAttrs`, `typeUserDisabledAttrs` and `typeUserEvents`. They are accepted for compatibility with the original formBuilder but not yet supported.
 
 ### Field Types
 

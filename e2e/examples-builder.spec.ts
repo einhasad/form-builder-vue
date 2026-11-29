@@ -183,6 +183,23 @@ test.describe('examples · FormBuilder confirm option', () => {
   })
 })
 
+test.describe('examples · FormBuilder notify option', () => {
+  test('Clear reports nothing to clear, then success after removing fields', async ({ page }) => {
+    await page.goto('#/examples/builder-options')
+    await page.locator('[data-qa="opt-notify"]').check()
+
+    await page.locator('[data-qa="action-clear"]').click()
+    await expect(page.locator('[data-qa="host-message"]')).toHaveText(['warning: There are no fields to clear'])
+
+    await page.locator('[data-qa="control-item"]', { hasText: /Text Field/ }).first().click()
+    await page.locator('[data-qa="action-clear"]').click()
+    await expect(page.locator('[data-qa="host-message"]')).toHaveText([
+      'warning: There are no fields to clear',
+      'success: All fields were removed',
+    ])
+  })
+})
+
 test.describe('examples · FormBuilder events', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('#/examples/builder-events')

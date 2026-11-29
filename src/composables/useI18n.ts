@@ -60,6 +60,8 @@ const DEFAULT_MESSAGES: Record<string, string> = {
   getData: 'Get Data',
   confirmRemove: 'Are you sure you want to remove this field?',
   emptyStage: 'Drag a field from the panel to add it here.',
+  noFieldsToClear: 'There are no fields to clear',
+  allFieldsRemoved: 'All fields were removed',
 
   // Validation messages
   validationRequired: '{label} is required',

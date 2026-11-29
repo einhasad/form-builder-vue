@@ -228,3 +228,77 @@ describe('FormBuilder remove and clear without the confirm option', () => {
     expect(windowConfirm).not.toHaveBeenCalled()
   })
 })
+
+describe('FormBuilder notify option', () => {
+  function notifySpies(): { error: ReturnType<typeof vi.fn>; success: ReturnType<typeof vi.fn>; warning: ReturnType<typeof vi.fn> } {
+    return { error: vi.fn(), success: vi.fn(), warning: vi.fn() }
+  }
+
+  it('warns that there is nothing to clear on an empty stage and still emits clear', async () => {
+    const notify = notifySpies()
+    const wrapper = mountBuilder({ notify }, [])
+
+    await wrapper.find('[data-qa="action-clear"]').trigger('click')
+
+    expect(notify.warning.mock.calls).toEqual([['There are no fields to clear']])
+    expect(notify.success).not.toHaveBeenCalled()
+    expect(notify.error).not.toHaveBeenCalled()
+    expect(wrapper.emitted('clear')).toHaveLength(1)
+  })
+
+  it('reports success after Clear removed the fields', async () => {
+    const notify = notifySpies()
+    const wrapper = mountBuilder({ notify })
+
+    await wrapper.find('[data-qa="action-clear"]').trigger('click')
+
+    expect(notify.success.mock.calls).toEqual([['All fields were removed']])
+    expect(notify.warning).not.toHaveBeenCalled()
+    expect(fieldCount(wrapper)).toBe(0)
+  })
+
+  it('stays silent when the host declines the clear', async () => {
+    const notify = notifySpies()
+    const wrapper = mountBuilder({ notify, confirm: () => false })
+
+    await wrapper.find('[data-qa="action-clear"]').trigger('click')
+    await flushPromises()
+
+    expect(notify.success).not.toHaveBeenCalled()
+    expect(notify.warning).not.toHaveBeenCalled()
+  })
+
+  it('reports success once the host confirmed the clear', async () => {
+    const notify = notifySpies()
+    const wrapper = mountBuilder({ notify, confirm: async () => Promise.resolve(true) })
+
+    await wrapper.find('[data-qa="action-clear"]').trigger('click')
+    await flushPromises()
+
+    expect(notify.success).toHaveBeenCalledTimes(1)
+  })
+
+  it('accepts a notify object with only some callbacks', async () => {
+    const warning = vi.fn()
+    const onlyWarning = mountBuilder({ notify: { warning } })
+    await onlyWarning.find('[data-qa="action-clear"]').trigger('click')
+    expect(fieldCount(onlyWarning)).toBe(0)
+    expect(warning).not.toHaveBeenCalled()
+
+    const success = vi.fn()
+    const onlySuccess = mountBuilder({ notify: { success } }, [])
+    await onlySuccess.find('[data-qa="action-clear"]').trigger('click')
+    expect(onlySuccess.emitted('clear')).toHaveLength(1)
+    expect(success).not.toHaveBeenCalled()
+  })
+
+  it('stays silent for the exposed clearFields()', () => {
+    const notify = notifySpies()
+    const wrapper = mountBuilder({ notify })
+
+    ;(wrapper.vm as unknown as { clearFields: () => void }).clearFields()
+
+    expect(notify.success).not.toHaveBeenCalled()
+    expect(notify.warning).not.toHaveBeenCalled()
+  })
+})

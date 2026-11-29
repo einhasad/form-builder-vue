@@ -687,13 +687,14 @@ const OPTIONS_ROWS = [
   ['editOnAdd', 'boolean', 'false', 'Auto-open edit panel on field add.'],
   ['fieldRemoveWarn', 'boolean', 'false', 'Ask for confirmation (window.confirm) before removing a field. Not used when confirm is set.'],
   ['confirm', '(request: ConfirmRequest) => boolean | Promise<boolean>', 'undefined', "Your own confirmation for removing a field ({ action: 'remove', field }) and for Clear ({ action: 'clear' }, asked only when the stage has fields). The builder waits for the answer; removeField() and clearFields() never ask."],
+  ['notify', '{ error?, success?, warning? }', 'undefined', 'Callbacks (message: string) => void for the builder\'s own messages: warning when Clear is used on an empty stage, success after Clear removed the fields. error is accepted but the builder has no error messages yet. clearFields() stays silent.'],
   ['fields', 'CustomFieldPreset[]', '[]', 'Extra pre-configured controls in the panel.'],
   ['buttonStyles', 'string[]', "['default', 'danger', 'info', 'primary', 'success', 'warning']", 'Style choices for Button fields.'],
 ]
 
 const OPTIONS_NOT_APPLIED = [
   'defaultFields', 'disabledFieldButtons', 'disabledSubtypes', 'disableHTMLLabels', 'inputSets', 'roles',
-  'scrollToFieldOnAdd', 'sortableControls', 'actionButtons', 'disabledActionButtons', 'notify',
+  'scrollToFieldOnAdd', 'sortableControls', 'actionButtons', 'disabledActionButtons',
   'typeUserAttrs', 'typeUserDisabledAttrs', 'typeUserEvents',
 ]
 

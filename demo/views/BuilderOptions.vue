@@ -15,6 +15,14 @@ const hideButton = ref(false)
 
 const disableLabelAttr = ref(false)
 
+const hostNotify = ref(false)
+const hostMessages = ref<string[]>([])
+
+const hostNotifyCallbacks = {
+  warning: (message: string) => hostMessages.value.push(`warning: ${message}`),
+  success: (message: string) => hostMessages.value.push(`success: ${message}`),
+}
+
 const hostConfirm = ref(false)
 const hostQuestion = ref<{ text: string; answer: (confirmed: boolean) => void } | null>(null)
 
@@ -50,6 +58,7 @@ function resolvedOptions(): Partial<BuilderOptions> {
     disableFields: resolvedDisableFields(),
     disabledAttrs: resolvedDisabledAttrs(),
     confirm: hostConfirm.value ? askHost : undefined,
+    notify: hostNotify.value ? hostNotifyCallbacks : undefined,
   }
 }
 </script>
@@ -58,8 +67,9 @@ function resolvedOptions(): Partial<BuilderOptions> {
   <p class="demo-lead">
     A selection of <code>BuilderOptions</code> is wired up below:
     <code>controlPosition</code>, <code>showActionButtons</code>, <code>editOnAdd</code>,
-    <code>fieldRemoveWarn</code>, <code>disableFields</code>, <code>disabledAttrs</code> and
-    <code>confirm</code> (the page answers with its own Yes / No bar instead of <code>window.confirm</code>).
+    <code>fieldRemoveWarn</code>, <code>disableFields</code>, <code>disabledAttrs</code>,
+    <code>confirm</code> (the page answers with its own Yes / No bar instead of <code>window.confirm</code>)
+    and <code>notify</code> (press Clear to see the builder's messages listed under the options).
     Flip a toggle and watch the live instance react.
   </p>
 
@@ -113,6 +123,15 @@ function resolvedOptions(): Partial<BuilderOptions> {
           <input v-model="hostConfirm" type="checkbox" data-qa="opt-confirm" />
           confirm: host dialog
         </label>
+
+        <label>
+          <input v-model="hostNotify" type="checkbox" data-qa="opt-notify" />
+          notify: list messages
+        </label>
+      </div>
+      <div v-if="hostNotify" class="demo-log" role="status" data-qa="host-messages">
+        <div v-if="hostMessages.length === 0" class="demo-log-empty">(no messages yet)</div>
+        <div v-for="(message, index) in hostMessages" :key="index" data-qa="host-message">{{ message }}</div>
       </div>
     </div>
 
